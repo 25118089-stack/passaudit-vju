@@ -14,5 +14,3 @@ Gọi A_j là tập xâu độ dài ℓ không chứa ký tự lớp C_j. Cần 
 Với J tập chỉ số, ∩_{j∈J} A_j gồm các xâu trên Σ \ ∪_{j∈J} C_j; vì các lớp rời nhau nên có (|Σ| − Σ|C_j|)^ℓ xâu.
 Áp dụng nguyên lý bù trừ được N(ℓ).
 
-## Khai báo AI
-Công cụ: Claude. Mục đích: viết mã, test, Lean, ghi chú. Phần chịu ảnh hưởng: toàn bộ bản này. Nhóm cần cập nhật sau khi sửa.
