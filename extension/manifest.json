@@ -1,0 +1,2 @@
+{"manifest_version":3,"name":"PassAudit (demo)","version":"1.0","action":{"default_popup":"popup.html"},
+"content_security_policy":{"extension_pages":"default-src 'self'; connect-src 'none'"}}

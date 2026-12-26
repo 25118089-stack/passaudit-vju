@@ -1,0 +1,58 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PassAudit</title>
+<style>
+body{font:14px system-ui;background:#f4f6fa;color:#1d2733;margin:0;padding:12px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;max-width:1000px;margin:auto}
+section{background:#fff;border:1px solid #dde3ec;border-radius:6px;padding:12px}
+h2{font-size:15px;margin:0 0 10px}p{margin:10px 0}
+input:not([type=checkbox]){padding:5px;border:1px solid #aab4c2;border-radius:3px}
+.n{width:60px}.w{width:100%;box-sizing:border-box}
+button{background:#173a63;color:#fff;border:0;border-radius:4px;padding:7px 12px}
+pre{background:#eef1f6;padding:10px;white-space:pre-wrap;word-break:break-all;min-height:1em}
+</style>
+<main id="m">
+<section><h2>So sánh</h2><pre id="cmp">Bấm Đếm ở cả hai chính sách.</pre><button id="ph">Sinh cụm mật khẩu tiếng Việt</button><pre id="pho"></pre></section>
+<section><h2>Đánh giá một mật khẩu (chạy cục bộ)</h2><input id="pw" type="password" class="w" autocomplete="off"><pre id="ev"></pre></section>
+<section><h2>Mã PIN và mẫu mở khóa 3 × 3</h2><button id="st">Thống kê theo độ dài</button><pre id="sto"></pre></section>
+</main>
+<script>
+const $=i=>document.getElementById(i), ent=[];
+const api=async(u,d)=>{const r=await fetch("/api/"+u,{method:"POST",body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const time=s=>s<60?s.toFixed(1)+" giây":s<3600?(s/60).toFixed(1)+" phút":s<86400?(s/3600).toFixed(1)+" giờ":s<31557600?(s/86400).toFixed(1)+" ngày":(s/31557600).toPrecision(3)+" năm";
+["B","A"].forEach(n=>{
+ const s=document.createElement("section"), a=n=="A";
+ s.innerHTML=`<h2>Chính sách ${n}</h2><p>Độ dài <input class="n lo" type="number" value="8"> đến <input class="n hi" type="number" value="${a?8:16}"></p>
+ <p>Bắt buộc: ${[["lower","chữ thường"],["upper","chữ hoa"],["digit","chữ số"],["symbol","đặc biệt"]].map(([k,v])=>`<label><input type="checkbox" value="${k}" ${a?"checked":""}>${v}</label>`).join(" ")}</p>
+ <p>Lặp tối đa r <input class="n r" type="number" value="0"> (0 = không giới hạn)</p>
+ <p>Cấm chuỗi con<br><input class="w ban" placeholder="ví dụ: admin"></p>
+ <p>Tốc độ thử/giây<br><input class="w sp" value="100000000000"></p>
+ <button class="c">Đếm</button> <button class="g">Sinh mật khẩu</button><pre></pre>`;
+ m.prepend(s);
+ const q=c=>s.querySelector(c), out=q("pre");
+ const data=()=>({min:q(".lo").value,max:q(".hi").value,r:q(".r").value,ban:q(".ban").value,speed:q(".sp").value,required:[...s.querySelectorAll(":checked")].map(x=>x.value)});
+ const run=async f=>{out.textContent="Đang tính…";try{await f()}catch(e){out.textContent="Lỗi: "+e.message}};
+ const clear=()=>{delete ent[n];cmp.textContent="Bấm Đếm ở cả hai chính sách."};
+ s.oninput=clear;
+ q(".c").onclick=()=>run(async()=>{clear();const x=await api("count",data());
+  out.textContent=`Số mật khẩu: ${x.count}\nEntropy: ${x.entropy?.toFixed(2)??"—"} bit\nThời gian dò kỳ vọng: ${time(x.seconds)}`;
+  ent[n]=x.entropy;
+  if(ent.A!=null&&ent.B!=null)cmp.textContent=`Entropy A: ${ent.A.toFixed(2)} bit\nEntropy B: ${ent.B.toFixed(2)} bit\nChênh lệch B − A: ${(ent.B-ent.A).toFixed(2)} bit`;
+ });
+ q(".g").onclick=()=>run(async()=>{out.textContent="Mật khẩu: "+(await api("sample",data())).password});
+});
+const W="an anh ao ba bac ban bao bay be ben bia bien binh bo bong bua but ca cam canh cao cat cau cay cha chan chao chim cho chu chuoi co com con cua cuoi da dam dan dao dat dau day de den dep dia doi dong du dua duong em ga gao gau gia gio giay go goi ha hai hang hat he hen hoa hoc hong hop hung huong keo ke kem khi khoai khoe kien la lac lam lan lang lanh lau le len li lim lo loa long lua luoi ly ma mai man mang mat mau may me men meo mi mia mo moc moi mua muoi my na nam nang nau ngan ngay nghe ngo ngoc ngu nha".split(" ");
+ph.onclick=()=>{const r=[...crypto.getRandomValues(new Uint32Array(6))];
+ const lim=2**32-2**32%W.length; if(r.some(v=>v>=lim))return ph.onclick();
+ pho.textContent=r.map(v=>W[v%W.length]).join("-")+`\n${(6*Math.log2(W.length)).toFixed(1)} bit`};
+// Ước lượng heuristic, không gửi mật khẩu đi
+const DICT=["password","matkhau","admin","qwerty","iloveyou","anhyeuem","vietnam","123456","abc"];
+pw.oninput=()=>{
+ let s=pw.value.toLowerCase().replace(/@/g,"a"), g=0, f=new Set();
+ const take=(re,c,name)=>{s=s.replace(re,()=>{g+=Math.log10(c);f.add(name);return "\0"})};
+ DICT.forEach((w,i)=>take(new RegExp(w,"g"),(i+1)*10,"từ điển"));
+ take(/(19|20)\d\d/g,200,"năm");take(/qwer|asdf|zxcv|1234/g,50,"bàn phím");take(/(.)\1{2,}/g,300,"lặp");
+ const rest=s.replace(/\0/g,"");
+ if(rest){const v=pw.value;g+=rest.length*Math.log10((/[a-z]/.test(v)?26:0)+(/[A-Z]/.test(v)?26:0)+(/\d/.test(v)?10:0)+(/[^a-zA-Z0-9]/.test(v)?33:0)||95);f.add("vét cạn")}
+ ev.textContent=pw.value?`Số lần đoán ≈ 10^${g.toFixed(1)} (ước lượng thô)\nMẫu phát hiện: ${[...f].join(", ")}`:"";
+};
+st.onclick=async()=>{try{const p=await api("patterns",{});sto.textContent=p.map((v,i)=>`Độ dài ${i+1}: ${v} mẫu, ${10**(i+1)} mã PIN`).join("\n")}catch(e){sto.textContent="Lỗi: "+e.message}};
+</script></html>

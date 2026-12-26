@@ -1,0 +1,10 @@
+test_brute_force (__main__.T.test_brute_force) ... 
+Số ca đối chiếu vét cạn: 1008
+ok
+test_hand_example (__main__.T.test_hand_example) ... ok
+test_speed_and_errors (__main__.T.test_speed_and_errors) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 15.051s
+
+OK
