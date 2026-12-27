@@ -1,5 +1,6 @@
 """Đếm/sinh bằng ô-tô-mát (lớp bắt buộc, lặp tối đa r, cấm chuỗi con), đếm mẫu mở khóa."""
 from core.dfa import DEFAULT_CLASSES, PolicyDFA
+from core.patterns import unlock_pattern_counts
 
 CLASSES = list(DEFAULT_CLASSES)
 ALPHA = "".join(CLASSES)  # 95 ký tự
@@ -69,18 +70,5 @@ class Policy:
 
 
 def patterns():
-    """Số mẫu mở khóa độ dài 1..9."""
-    def ok(used, a, b):
-        r, c = a // 3 + b // 3, a % 3 + b % 3
-        return r % 2 or c % 2 or used >> (r // 2 * 3 + c // 2) & 1
-    layer, res = {(1 << i, i): 1 for i in range(9)}, []
-    for _ in range(9):
-        res.append(sum(layer.values()))
-        nxt = {}
-        for (u, a), v in layer.items():
-            for b in range(9):
-                if not u >> b & 1 and ok(u, a, b):
-                    key = (u | 1 << b, b)
-                    nxt[key] = nxt.get(key, 0) + v
-        layer = nxt
-    return res
+    """Số mẫu mở khóa độ dài 1..9 (API cũ, giữ tương thích ngược)."""
+    return unlock_pattern_counts()["by_length"]

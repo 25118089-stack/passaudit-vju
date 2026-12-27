@@ -292,10 +292,10 @@ python experiments/eval_strength.py --help
 - `tests/test_patterns.py` (kiểm chứng `sum(counts[3:]) == 389112`, đối chiếu QHĐ với vét cạn, test từng loại ràng buộc PIN)
 
 **Checklist:**
-- [ ] Đối chiếu QHĐ `unlock_pattern_counts()` với duyệt vét cạn DFS (đến độ dài 9 vẫn chạy nhanh chỉ mất vài giây hoặc tối thiểu đối chiếu đầy đủ 1..7 + tổng 389,112!).
-- [ ] Trả về cấu trúc có `by_length`, `total_4_to_9 = 389112`, `entropy_4_to_9`.
-- [ ] Đếm PIN có các tùy chọn ràng buộc thực tế và tính mức giảm entropy.
-- [ ] Giữ hàm `patterns()` cũ trong `core/advanced.py` tương thích ngược (trả về list 9 số).
+- [x] Đối chiếu QHĐ `unlock_pattern_counts()` với duyệt vét cạn DFS (đến độ dài 9 vẫn chạy nhanh chỉ mất vài giây hoặc tối thiểu đối chiếu đầy đủ 1..7 + tổng 389,112!).
+- [x] Trả về cấu trúc có `by_length`, `total_4_to_9 = 389112`, `entropy_4_to_9`.
+- [x] Đếm PIN có các tùy chọn ràng buộc thực tế và tính mức giảm entropy.
+- [x] Giữ hàm `patterns()` cũ trong `core/advanced.py` tương thích ngược (trả về list 9 số).
 
 **Kiểm chứng:**
 ```bash
