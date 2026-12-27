@@ -264,11 +264,11 @@ python experiments/build_bloom.py --demo-check
 - `tests/test_markov.py` (test tổng xác suất = 1 trên bảng chữ nhỏ, test ước lượng Monte Carlo không chệch trên bài toán nhỏ đếm được chính xác toàn bộ không gian, test tái lập với seed)
 
 **Checklist:**
-- [ ] Cài `MarkovModel(order=n, alpha=...)` lưu/tải model JSON/NPZ gọn.
-- [ ] Chia train/test chặt chẽ (không rò rỉ dữ liệu giữa tập huấn luyện và tập kiểm thử $10^5$ mật khẩu!).
-- [ ] Cài `MonteCarloGuessEstimator` theo Dell'Amico & Filippone (2015): trả về ước lượng không chệch, phương sai mẫu, khoảng tin cậy 95%.
-- [ ] Kiểm thử toán học: trên bảng chữ nhỏ / độ dài ngắn (tính được thứ hạng thực bằng vét cạn), trung bình nhiều lần chạy Monte Carlo hội tụ về thứ hạng thực.
-- [ ] Script `experiments/eval_strength.py` chạy trên $\ge 10^5$ mật khẩu, báo cáo Spearman $\rho$, phân tích ít nhất 3 nhóm trường hợp lệch lớn giữa Markov / heuristic và `zxcvbn` (vd: mật khẩu ngắn nhưng lạ, mật khẩu dài có cấu trúc ngày tháng/tên, chuỗi ngẫu nhiên ký tự đặc biệt).
+- [x] Cài `MarkovModel(order=n, alpha=...)` lưu/tải model JSON gọn.
+- [x] Chia train/test chặt chẽ bằng hash xác định (không rò rỉ dữ liệu giữa tập huấn luyện và tập kiểm thử $10^5$ mật khẩu).
+- [x] Cài `MonteCarloGuessEstimator` theo Dell'Amico & Filippone (2015): trả về ước lượng không chệch, phương sai mẫu, sai số chuẩn và khoảng tin cậy 95% xấp xỉ.
+- [x] Kiểm thử toán học trên phân bố hữu hạn vét cạn được: tổng xác suất Markov chuẩn hóa và trung bình nhiều lần Monte Carlo hội tụ về hạng thực.
+- [ ] Script `experiments/eval_strength.py` chạy trên $\ge 10^5$ mật khẩu, báo cáo Spearman $\rho$, phân tích ít nhất 3 nhóm trường hợp lệch lớn giữa Markov / heuristic và `zxcvbn` (vd: mật khẩu ngắn nhưng lạ, dài có cấu trúc ngày tháng/tên, chuỗi ngẫu nhiên ký tự đặc biệt). *(Chưa chạy: môi trường chưa cài `zxcvbn`; script đã có sẵn.)*
 
 **Kiểm chứng:**
 ```bash
