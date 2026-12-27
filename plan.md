@@ -439,7 +439,7 @@ python experiments/compare_markov_pcfg.py --help
 - Cập nhật các unit test còn thiếu để **độ phủ nhánh (branch coverage) của `core/` $\ge 85\%$** (mục tiêu $\ge 90\%$)
 - `docs/testing_report.md` (báo cáo coverage, danh sách bất biến Hypothesis, **kết quả mutation testing** bằng `mutmut` trên ít nhất 1 mô-đun lõi kèm tỷ lệ đột biến bị phát hiện & phân tích các mutant sống sót)
 
-**Kết quả kiểm chứng sau tối ưu M12 (2026-12-28):** `pytest --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing` — **199 passed, 3 skipped**; line coverage `core/` **1,731/1,803 = 96.01%**; branch coverage **697/770 = 90.52%**; coverage tổng hợp **94.36%**. Ba skip là cross-check Node.js tùy chọn trong `tests/test_bloom.py` (Node.js ≥18 không có trong `PATH`/`PASSAUDIT_NODE`); chi tiết xem `docs/testing_report.md`.
+**Kết quả kiểm chứng sau tối ưu M12 (2026-12-28):** `pytest --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing` — **199 passed, 3 skipped**; line coverage `core/` **1,731/1,803 = 96.01%**; branch coverage **697/770 = 90.52%** (vượt ngưỡng R3 là 85%); coverage tổng hợp (combined) **94.36%**. Ba skip là cross-check Node.js tùy chọn trong `tests/test_bloom.py` (Node.js ≥18 không có trong `PATH`/`PASSAUDIT_NODE`); chi tiết xem `docs/testing_report.md`.
 
 **Các bất biến bắt buộc cho Hypothesis:**
 - **T1 (`counting`):** `count_len(s, req, l) == brute(s, req, l)` với $|Σ| \le 6, l \le 6$; `sum(count_len_steps) == count_len`; `count_len(s, req, l) <= s**l`; dấu bằng khi $m=0$, hoặc $m=1$, lớp duy nhất phủ $Σ$ và $l\ge1$; mọi trường hợp khác giảm nghiêm; bất biến hoán vị thứ tự `req`.
@@ -503,10 +503,10 @@ docker build -t passaudit .
 - `.github/pull_request_template.md` (checklist review theo R9)
 
 **Checklist:**
-- [ ] Chạy trên cả `push` vào `main` và `pull_request`.
-- [ ] Cả 3 job (`python`, `typescript`, `lean`) được cấu hình cache (`pip`, `npm`, `lake`) để CI chạy nhanh.
-- [ ] Có bước fail rõ ràng nếu file `.lean` chứa từ khóa `sorry`.
-- [ ] Ghi hướng dẫn bật **Branch Protection** (yêu cầu CI xanh + $\ge 1$ review) vào `README.md`.
+- [x] Chạy trên cả `push` vào `main` và `pull_request`.
+- [x] Cả 3 job (`python`, `typescript`, `lean`) được cấu hình cache (`pip`, `npm`, `lake`) để CI chạy nhanh.
+- [x] Có bước fail rõ ràng nếu file `.lean` chứa từ khóa `sorry` (và chặn khai báo `axiom`).
+- [x] Ghi hướng dẫn bật **Branch Protection** (yêu cầu CI xanh + $\ge 1$ review) vào `README.md`.
 
 **Kiểm chứng:**
 - Kiểm tra cú pháp YAML (hoặc chạy thử local từng lệnh trong workflow) và push branch mở PR xác nhận GitHub Actions xanh.
