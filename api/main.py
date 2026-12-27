@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.schemas import (
     CompareRequest,
@@ -107,10 +108,15 @@ def _policy_result(policy: PolicyInput) -> dict[str, Any]:
     steps: list[dict[str, Any]] | None = None
     if policy.r == 0 and not policy.bans:
         required_sizes = [len(dfa.classes[index]) for index in dfa.req]
-        steps = [
-            {"length": length, **count_len_steps(sigma, required_sizes, length).as_dict()}
-            for length in range(policy.min, policy.max + 1)
-        ]
+        steps = []
+        for length in range(policy.min, policy.max + 1):
+            detail = count_len_steps(sigma, required_sizes, length).as_dict()
+            detail["total"] = str(detail["total"])
+            for group in detail["steps"]:
+                group["subtotal"] = str(group["subtotal"])
+                for term in group["terms"]:
+                    term["value"] = str(term["value"])
+            steps.append({"length": length, **detail})
 
     speed = Decimal(str(policy.speed))
     presets = {
@@ -284,10 +290,23 @@ def health() -> dict[str, str]:
 
 @app.get("/", response_model=None)
 def home() -> FileResponse | RedirectResponse:
-    index_path = Path(__file__).resolve().parents[1] / "web" / "index.html"
+    root = Path(__file__).resolve().parents[1]
+    index_path = root / "frontend" / "dist" / "index.html"
+    if not index_path.is_file():
+        index_path = root / "web" / "index.html"
     if index_path.is_file():
         return FileResponse(index_path, media_type="text/html")
     return RedirectResponse(url="/docs")
+
+
+@app.get("/results/{report_path:path}", response_model=None)
+def experiment_report(report_path: str) -> FileResponse:
+    """Serve generated, non-sensitive experiment files from the local results folder."""
+    root = Path(__file__).resolve().parents[1] / "results"
+    candidate = (root / report_path).resolve()
+    if root.resolve() not in candidate.parents or candidate.suffix.lower() not in {".json", ".png", ".csv"} or not candidate.is_file():
+        raise HTTPException(status_code=404, detail="Chưa có báo cáo thực nghiệm")
+    return FileResponse(candidate)
 
 
 @app.post("/api/count")
@@ -420,3 +439,9 @@ def pins_endpoint(payload: PinsRequest) -> dict[str, Any]:
         length: str(count) for length, count in result["by_length"].items()
     }
     return result
+
+
+# Vite's hashed JS/CSS assets are served when the frontend has been built.
+_frontend_assets = Path(__file__).resolve().parents[1] / "frontend" / "dist" / "assets"
+if _frontend_assets.is_dir():
+    app.mount("/assets", StaticFiles(directory=_frontend_assets), name="frontend-assets")
