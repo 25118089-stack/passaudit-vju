@@ -225,7 +225,7 @@ pytest tests/test_sampling.py
 - Với $n = 10{,}000{,}000$:
   - Chọn `m = 152_000_000` bit = `19,000,000` byte (**19.00 MB / 18.12 MiB**, còn dư 1 MB cho header/metadata/extension!)
   - Số hàm băm tối ưu: $k = \text{round}\left(\frac{m}{n}\ln 2\right) = \text{round}(15.2 \times 0.6931) = 11$
-  - FPR lý thuyết: $p \approx \left(1 - e^{-kn/m}\right)^k = \left(1 - e^{-11/15.2}\right)^{11} \approx 0.000674$ (**~0.0674%**, tức ~1/1484).
+  - FPR lý thuyết: $p \approx \left(1 - e^{-kn/m}\right)^k = \left(1 - e^{-11/15.2}\right)^{11} \approx 0.00067644$ (**~0.067644%**, tức ~1/1478).
 - Hash function dùng chung được giữa Python và TypeScript (tránh lệch bit!): **double hashing** với 2 giá trị 32-bit/64-bit từ **SHA-256** hoặc **MurmurHash3-x64-128** (hoặc WebCrypto/pure JS Murmur3/FNV+SHA256 đồng bộ!). *Lưu ý trong báo cáo T4:* giải thích rõ sai số của double hashing (Kirsch–Mitzenmacher 2006) so với giả thiết băm ngẫu nhiên độc lập lý tưởng!
 - Format file nhị phân `bloom.bin`: Header cố định (vd 32 bytes: magic `PAFL`, version, `m_bits`, `k_hashes`, `n_items`, `hash_id`, `crc32`) + mảng bit raw bytes.
 
@@ -235,11 +235,13 @@ pytest tests/test_sampling.py
 - `tests/test_bloom.py` (test 0 false negative, test vector cross-check hash giữa Python & JS, test công thức $m, k$, test FPR trên tập lớn)
 
 **Checklist:**
-- [ ] Cài `core/bloom.py` tự viết (không dùng `pybloom`/`bitarray` cho logic băm/chỉ số; dùng `bytearray` tiêu chuẩn).
-- [ ] Chốt hàm băm **tất định & đồng nhất** 100% giữa Python và TypeScript (kèm bộ test vector JSON trong `tests/fixtures/bloom_vectors.json`).
-- [ ] Thiết kế định dạng nhị phân `PAFL` có CRC-32 kiểm tra toàn vẹn.
-- [ ] Tải/chuẩn bị nguồn mật khẩu công khai cho $10^7$ mục (vd HIBP Pwned Passwords NTLM/SHA-1 subset hoặc RockYou/SecLists công khai — **ghi rõ nguồn, giấy phép, ngày truy cập vào `data/README.md`**, lưu binary/raw ở thư mục gitignored!).
-- [ ] Viết `experiments/build_bloom.py` xuất `bloom.bin` ($\le 20\text{ MB}$), đo: kích thước file thực tế, 0 false negative trên mẫu thành viên, FPR đo trên $\ge 10^6$ mật khẩu ngẫu nhiên không thuộc tập so với FPR lý thuyết.
+- [x] Cài `core/bloom.py` tự viết (không dùng `pybloom`/`bitarray` cho logic băm/chỉ số; dùng `bytearray` tiêu chuẩn).
+- [x] Chốt hàm băm **tất định & đồng nhất** 100% giữa Python và TypeScript (kèm bộ test vector JSON trong `tests/fixtures/bloom_vectors.json`).
+- [x] Thiết kế định dạng nhị phân `PAFL` có CRC-32 kiểm tra toàn vẹn.
+- [x] Tải/chuẩn bị nguồn mật khẩu công khai cho $10^7$ mục (vd HIBP Pwned Passwords NTLM/SHA-1 subset hoặc RockYou/SecLists công khai — **ghi rõ nguồn, giấy phép, ngày truy cập vào `data/README.md`**, lưu binary/raw ở thư mục gitignored!).
+- [x] Viết `experiments/build_bloom.py` xuất `bloom.bin` ($\le 20\text{ MB}$), đo: kích thước file thực tế, 0 false negative trên mẫu thành viên, FPR đo trên $\ge 10^6$ mật khẩu ngẫu nhiên không thuộc tập so với FPR lý thuyết.
+
+**Kết quả thực đo (chi tiết trong `docs/bloom.md`):** `bloom.bin` 19.000.032 byte (19,000032 MB); `--demo-check` 10^7 thành viên synthetic + 2×10^6 non-member: 0/200.000 âm tính giả, 1.259 FP (`p̂=0,00062950`, `z=−2,55`, |z|≤4); nguồn RockYou 10^7 mục thực (SecLists, MIT, 2026-12-28): 0/100.000 âm tính giả, 642 FP/10^6 (`p̂=0,00064200`, `z=−1,32`, |z|≤4); JS (`extension/bloom.js`) đọc/kiểm CRC và tra cứu khớp 100% test vector.
 
 **Kiểm chứng:**
 ```bash
