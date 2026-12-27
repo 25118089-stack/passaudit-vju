@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 
 from core.advanced import Policy, patterns  # noqa: E402
 from core.aho_corasick import AhoCorasick  # noqa: E402
-from core.dfa import PolicyDFA, _hopcroft_minimize, mat_mul, mat_pow  # noqa: E402
+from core.dfa import PolicyDFA, _hopcroft_minimize, _randbelow, mat_mul, mat_pow  # noqa: E402
 
 
 def naive_contains(patterns_list, text):
@@ -113,6 +113,14 @@ def test_aho_corasick_edge_cases():
     ac3 = AhoCorasick(["αβ"])
     assert ac3.contains("xαβy")
     assert not ac3.contains("αxβ")
+
+
+def test_aho_corasick_string_input_and_type_validation():
+    single = AhoCorasick("aba")
+    assert single.patterns == ("aba",)
+    assert single.contains("xxabaxx")
+    with pytest.raises(TypeError):
+        AhoCorasick(["valid", None])
 
 
 def test_aho_step_matches_contains_from_root():
@@ -331,6 +339,23 @@ def test_random_small_policies_dp_matrix_raw_agree():
 # Ma trận: mat_mul, mat_pow và đối chiếu với DP
 # ---------------------------------------------------------------------------
 
+def test_matrix_helpers_empty_ragged_and_randbelow_paths():
+    assert mat_mul([], [[1]]) == []
+    assert mat_mul([[1]], []) == []
+    assert mat_pow([], 0) == []
+    with pytest.raises(ValueError):
+        mat_pow([], 1)
+    with pytest.raises(ValueError):
+        mat_mul([[1], [2, 3]], [[1], [2]])
+
+    rng = random.Random(7)
+    assert 0 <= _randbelow(rng, 3) < 3
+    with pytest.raises(ValueError):
+        _randbelow(rng, 0)
+    with pytest.raises(TypeError):
+        _randbelow(object(), 3)
+
+
 def test_mat_mul_and_mat_pow_known_values():
     a = [[1, 2], [3, 4]]
     b = [[5, 6], [7, 8]]
@@ -454,6 +479,10 @@ def test_policy_and_dfa_validation_errors():
         PolicyDFA([2], 0, classes=["ab", "12"])
 
     p = Policy([], 0, classes=["abc", "12"])
+    with pytest.raises(ValueError):
+        p.count_dp(-1, 0)
+    with pytest.raises(ValueError):
+        p.count_matrix(0, 129)
     with pytest.raises(ValueError):
         p.count(3, 2)
     with pytest.raises(ValueError):

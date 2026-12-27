@@ -1076,3 +1076,15 @@ def test_js_frame_runner_handles_real_design_header(tmp_path):
     assert out["header"]["nItems"] == 1
     assert out["results"][0] is True
     assert out["results"] == ["password" in bloom, "not-password" in bloom]
+
+
+def test_bloom_integer_upper_bound_and_multidimensional_memoryview():
+    with pytest.raises(ValueError):
+        BloomFilter(1, 1 << 32)
+
+    original = BloomFilter(17, 3)
+    original.add("branch-case")
+    encoded = original.to_bytes()
+    two_dimensional = memoryview(encoded).cast("B", shape=[1, len(encoded)])
+    restored = BloomFilter.from_bytes(two_dimensional)
+    assert restored.to_bytes() == encoded

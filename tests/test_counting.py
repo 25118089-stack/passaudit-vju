@@ -271,6 +271,57 @@ def test_format_duration_huge_integer_no_overflow():
     assert format_duration(10 ** 14).endswith(" năm")
 
 
+def test_count_step_and_count_steps_numeric_and_mapping_protocols():
+    step = CountStep(k=0, subtotal=7)
+    assert step.subtotal == 7
+    assert step + 3 == 10
+    assert 3 + step == 10
+    assert int(step) == 7
+
+    steps = CountSteps([step], total=7, feasible=False, explanation="test")
+    assert steps["steps"] == [step]
+    assert steps["feasible"] is False
+    assert steps["explanation"] == "test"
+    with pytest.raises(KeyError):
+        _ = steps["missing"]
+
+
+def test_policy_reduction_keyword_and_zero_unrestricted_edges():
+    assert policy_reduction(3, [1], lo=2, hi=2) == policy_reduction(3, [1], 2, 2)
+    with pytest.raises(TypeError):
+        policy_reduction(3, [], l=1, lo=1)
+    with pytest.raises(TypeError):
+        policy_reduction(3, [])
+
+    empty_alphabet = policy_reduction(0, [], 1)
+    assert empty_alphabet["unrestricted"] == 0
+    assert empty_alphabet["restricted"] == 0
+    assert empty_alphabet["ratio"] == 0.0
+    assert empty_alphabet["entropy_loss_bits"] == 0.0
+
+
+def test_policy_reduction_extremely_small_positive_ratio():
+    # The lost count is positive but too small to survive the shared 53-bit
+    # shift used by the overflow-safe ratio calculation.
+    result = policy_reduction(10**100, [1], 128)
+    assert result["lost"] > 0
+    assert result["ratio"] > 0.0
+
+
+def test_counting_private_format_helpers_cover_small_and_float_units():
+    from core.counting import _format_small, _format_big_sci
+
+    assert _format_small(0) == "0"
+    assert _format_small(0.125) == "0.125"
+    assert _format_small(12.0) == "12"
+    assert _format_big_sci(0) == "0"
+    assert _format_big_sci(1234) == "1234"
+    assert format_duration(60.0) == "1 phút"
+    assert format_duration(3600.0) == "1 giờ"
+    assert format_duration(86_400.0) == "1 ngày"
+    assert format_duration(31_536_000.0) == "1 năm"
+
+
 def test_format_duration_errors():
     with pytest.raises(ValueError):
         format_duration(-1)

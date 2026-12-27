@@ -33,4 +33,5 @@ class T(unittest.TestCase):
         self.assertIsNone(entropy(0))
         with self.assertRaises(ValueError): count_len(3, [4], 2)
 
-unittest.main(verbosity=2)
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -61,7 +61,7 @@ Cấu trúc hiện tại:
 - [ ] **F7** Đếm mã PIN và mẫu mở khóa lưới $3\times 3$, thống kê theo độ dài — *M6, M7, M9*
 
 ### Thuật toán & Chứng minh (T1–T6)
-- [ ] **T1** Chứng minh bù trừ $N(\ell)$ (Lean 4 M6), kiểm tra vét cạn, chứng minh & định lượng mức giảm — *M1*
+- [ ] **T1** Chứng minh bù trừ $N(\ell)$ (Lean 4 M6), kiểm tra vét cạn, chứng minh & định lượng mức giảm; dấu bằng xảy ra khi $m=0$, hoặc $m=1$, lớp duy nhất phủ $\Sigma$ và $\ell\ge1$ — *M1*
 - [ ] **T2** Aho–Corasick + DFA tích + Hopcroft $\mathcal{O}(|Q||\Sigma|\log|Q|)$ + lũy thừa nhanh ma trận $\mathcal{O}(|Q|^3\log\ell)$ — *M2*
 - [ ] **T3** Chứng minh lấy mẫu đều theo số đếm trên ô-tô-mát; so sánh rejection sampling — *M3*
 - [ ] **T4** Bloom filter: chứng minh không false negative, xấp xỉ $(1-e^{-kn/m})^k$, $k\approx (m/n)\ln 2$ — *M4*
@@ -78,7 +78,7 @@ Cấu trúc hiện tại:
 - [ ] **M6** Lean 4 biên dịch xanh, không còn `sorry` — *M1, M13*
 - [ ] **R1** Lõi tự cài đặt (`zxcvbn`, `scipy`, v.v. chỉ dùng đối chứng/thống kê) — *Xuyên suốt*
 - [ ] **R2** Tách 3 lớp: `core/` (Python), `api/` (FastAPI), `web/` (React) + `extension/` (TypeScript) — *M7, M8, M9*
-- [ ] **R3** Unit test + branch coverage $\ge 85\%$ + Hypothesis + mutation testing — *M0, M11*
+- [x] **R3** Unit test + branch coverage $\ge 85\%$ + Hypothesis + mutation testing — *M0, M11*
 - [ ] **R4** `README.md`, deps có version, script chạy lại toàn bộ thực nghiệm, Docker, seed cố định — *M0, M12*
 - [ ] **R5** Ghi nguồn, giấy phép, ngày truy cập cho mọi dữ liệu; không commit dữ liệu thô nhạy cảm — *M0, M3, M4, M5, M14*
 - [ ] **R6** Xử lý lỗi input không crash, hiển thị bước tính/chứng nhận/trực quan hóa — *M7, M8, M9*
@@ -439,8 +439,10 @@ python experiments/compare_markov_pcfg.py --help
 - Cập nhật các unit test còn thiếu để **độ phủ nhánh (branch coverage) của `core/` $\ge 85\%$** (mục tiêu $\ge 90\%$)
 - `docs/testing_report.md` (báo cáo coverage, danh sách bất biến Hypothesis, **kết quả mutation testing** bằng `mutmut` trên ít nhất 1 mô-đun lõi kèm tỷ lệ đột biến bị phát hiện & phân tích các mutant sống sót)
 
+**Kết quả kiểm chứng cuối (2026-12-28):** `pytest -rs --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing` — **198 passed, 3 skipped**; line coverage `core/` **1,731/1,803 = 96.01%**; branch coverage **698/770 = 90.65%**; coverage tổng hợp **94.40%**. Ba skip là cross-check Node.js tùy chọn trong `tests/test_bloom.py` (Node.js ≥18 không có trong `PATH`/`PASSAUDIT_NODE`); chi tiết xem `docs/testing_report.md`.
+
 **Các bất biến bắt buộc cho Hypothesis:**
-- **T1 (`counting`):** `count_len(s, req, l) == brute(s, req, l)` với $|Σ| \le 6, l \le 6$; `sum(count_len_steps) == count_len`; `count_len(s, req, l) <= s**l` (chặt khi $m \ge 1, l \ge 1$); bất biến hoán vị thứ tự `req`.
+- **T1 (`counting`):** `count_len(s, req, l) == brute(s, req, l)` với $|Σ| \le 6, l \le 6$; `sum(count_len_steps) == count_len`; `count_len(s, req, l) <= s**l`; dấu bằng khi $m=0$, hoặc $m=1$, lớp duy nhất phủ $Σ$ và $l\ge1$; mọi trường hợp khác giảm nghiêm; bất biến hoán vị thứ tự `req`.
 - **T2 (`dfa`, `aho_corasick`):** số từ chấp nhận bởi Aho–Corasick == `any(b in w for b in bans)`; số đếm trước Hopcroft == sau Hopcroft; số đếm matrix exponentiation == DP đệ quy; thêm chuỗi cấm mới không bao giờ làm *tăng* số mật khẩu hợp lệ.
 - **T3 (`sampling`):** mọi mẫu từ `sample_uniform` đều hợp lệ theo checker độc lập và thuộc `[lo, hi]`.
 - **T4 (`bloom`):** **không bao giờ có âm tính giả** với mọi tập phần tử ngẫu nhiên thêm vào.
@@ -449,8 +451,8 @@ python experiments/compare_markov_pcfg.py --help
 **Kiểm chứng:**
 ```bash
 pytest --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing
-mutmut run --paths-to-mutate=core/counting.py
-mutmut results
+mutmut run --max-children 1  # setup.cfg limits scope to core/counting.py
+mutmut results --all true
 ```
 
 **Prompt mẫu cho OpenCode:**
