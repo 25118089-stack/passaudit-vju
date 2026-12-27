@@ -1,0 +1,149 @@
+{
+  "method": "PCFG password structure inspired by Weir et al. (2009)",
+  "seed": 20261228,
+  "input": "E:\\passaudit-vju\\results\\m12\\synthetic_corpus.txt",
+  "split": {
+    "method": "sha256(seed || password) mod 10 (same splitter as M5)",
+    "test_bucket": 0,
+    "train_rows": 1640,
+    "test_unique_passwords": 30,
+    "common_scored_passwords": 30,
+    "markov_out_of_vocabulary": 0,
+    "invalid_utf8_skipped": 0
+  },
+  "models": {
+    "markov_order": 2,
+    "markov_alpha": 0.1,
+    "pcfg_alpha": 0.1,
+    "pcfg_length_prior": "geometric",
+    "monte_carlo_samples_per_target": 40
+  },
+  "zxcvbn_error_count": 0,
+  "guess_curve": [
+    {
+      "log10_guess_limit": 0,
+      "guess_limit": "10^0",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 0,
+      "pcfg_cracked_percent": 0.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 1,
+      "guess_limit": "10^1",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 0,
+      "pcfg_cracked_percent": 0.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 2,
+      "guess_limit": "10^2",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 0,
+      "pcfg_cracked_percent": 0.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 3,
+      "guess_limit": "10^3",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 0,
+      "pcfg_cracked_percent": 0.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 4,
+      "guess_limit": "10^4",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 0,
+      "pcfg_cracked_percent": 0.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 5,
+      "guess_limit": "10^5",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 30,
+      "pcfg_cracked_percent": 100.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 6,
+      "guess_limit": "10^6",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 30,
+      "pcfg_cracked_percent": 100.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 7,
+      "guess_limit": "10^7",
+      "markov_scored": 30,
+      "markov_cracked": 0,
+      "markov_cracked_percent": 0.0,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 30,
+      "pcfg_cracked_percent": 100.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    },
+    {
+      "log10_guess_limit": 8,
+      "guess_limit": "10^8",
+      "markov_scored": 30,
+      "markov_cracked": 4,
+      "markov_cracked_percent": 13.333333333333334,
+      "pcfg_scored": 30,
+      "pcfg_cracked": 30,
+      "pcfg_cracked_percent": 100.0,
+      "zxcvbn_scored": 0,
+      "zxcvbn_cracked": 0,
+      "zxcvbn_cracked_percent": null
+    }
+  ],
+  "privacy": "Plaintext passwords are never included in the exported CSV/JSON; only row IDs and aggregate estimates are written.",
+  "outputs": {
+    "cases_csv": "E:\\passaudit-vju\\results\\m12\\m10\\markov_pcfg_cases.csv",
+    "curve_csv": "E:\\passaudit-vju\\results\\m12\\m10\\markov_pcfg_guess_curve.csv",
+    "plot_svg": "E:\\passaudit-vju\\results\\m12\\m10\\markov_pcfg_guess_curve.svg",
+    "json": "E:\\passaudit-vju\\results\\m12\\m10\\markov_pcfg_comparison.json"
+  },
+  "plot_note": "matplotlib chưa cài; SVG và CSV/JSON đã được xuất, chỉ thiếu PNG."
+}

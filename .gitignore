@@ -1,7 +1,24 @@
 __pycache__/
 *.zip
 .pytest_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+mutants/
 .lake/
 data/raw/
 *.bin
 *.bloom
+
+# cProfile artifacts are binary and are regenerated from experiments/benchmark.py.
+*.prof
+
+# Keep only lightweight M12 reports eligible for Git; ignore binaries, charts,
+# CSVs, logs, temporary input corpora, and other generated artifacts.
+results/m12/**
+!results/m12/**/
+!results/m12/**/*.md
+!results/m12/**/*.json
+!results/m12/**/*.txt
+results/m12/synthetic_corpus.txt

@@ -1,0 +1,32 @@
+{
+  "policy": {
+    "req": [
+      0,
+      1
+    ],
+    "r": 1,
+    "bans": [
+      "aa",
+      "ab",
+      "ba"
+    ],
+    "classes": [
+      "ab",
+      "12"
+    ],
+    "length_range": [
+      0,
+      128
+    ]
+  },
+  "count": "49022470950016013858117720948647919856273143976377616",
+  "dfa_states_raw": 7,
+  "dfa_states_after_hopcroft": 5,
+  "baseline_source": "E:\\passaudit-vju\\results\\m12\\before\\benchmark.json",
+  "before_median_ms": 0.19955,
+  "after_median_ms": 0.10919999999999999,
+  "speedup": 1.8273809523809526,
+  "before_profile": "E:\\passaudit-vju\\results\\m12\\before\\profiles\\dfa_auto_before.prof",
+  "after_profile": "E:\\passaudit-vju\\results\\m12\\after\\profiles\\dfa_auto_after.prof",
+  "interpretation": "The count is unchanged; the auto heuristic now selects sparse matrix exponentiation when its edge-aware cost estimate is lower than vector DP."
+}

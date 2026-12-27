@@ -1,0 +1,82 @@
+{
+  "schema": "passaudit-bloom-report-v1",
+  "mode": "synthetic",
+  "source": {
+    "kind": "synthetic",
+    "seed": 20261228
+  },
+  "negatives": {
+    "kind": "synthetic",
+    "path": null,
+    "seed": 20261228,
+    "requested": 2000,
+    "checked": 2000,
+    "excluded_collisions_with_members": 0,
+    "verified_absent": true
+  },
+  "params": {
+    "format_version": 1,
+    "hash_id": 1,
+    "header_bytes": 32,
+    "max_bytes": 20000000,
+    "reserve_ratio": 0.05,
+    "m_bits": 152000000,
+    "k_hashes": 21072,
+    "n_items": 5000,
+    "payload_bytes": 19000000,
+    "bits_per_item": 30400.0
+  },
+  "file": {
+    "path": "E:\\passaudit-vju\\results\\m12\\bloom\\bloom.bin",
+    "bytes": 19000032,
+    "mb": 19.000032,
+    "mib": 18.119842529296875,
+    "sha256": "722e522a1985ebef24659d1fe653d1ddeae4e1060ec6c38ae057b0f54f2e375a",
+    "within_budget": true
+  },
+  "theory": {
+    "fpr": 0.0,
+    "one_in": null,
+    "fill_ratio": 0.50000535705975,
+    "expected_false_positives": 0.0
+  },
+  "observed": {
+    "bit_count": 75998343,
+    "fill_ratio": 0.49998909868421054,
+    "fpr_from_fill": 0.0,
+    "member_sample_checked": 1000,
+    "false_negatives": 0,
+    "false_negative_member_indices": [],
+    "negative_sample_checked": 2000,
+    "false_positives": 0,
+    "measured_fpr": 0.0,
+    "fpr_ratio_measured_over_theory": null,
+    "fpr_z_score": 0.0,
+    "fpr_ci95_wilson": [
+      0.0,
+      0.001917047281252934
+    ],
+    "fpr_sigma_tolerance": 4.0
+  },
+  "checks": {
+    "within_budget": true,
+    "file_size_matches_header": true,
+    "reload_roundtrip": true,
+    "zero_false_negatives": true,
+    "fpr_matches_theory": true,
+    "fpr_measured": true
+  },
+  "passed": true,
+  "timings_seconds": {
+    "build": 36.36978909999016,
+    "save": 0.04330610000761226,
+    "reload_and_verify": 8.196825000020908,
+    "total": 45.72355409999727,
+    "process_uptime": 45.74468999999226
+  },
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "generated_at_utc": "2026-12-27T22:44:57+00:00"
+  }
+}

@@ -486,10 +486,13 @@ class PolicyDFA:
             return 0
         q = self.num_states
         nnz = max(1, self._num_edges)
-        # Chi phí ước lượng: DP O(hi * nnz); ma trận O(q^3 * log(hi)).
+        # Both paths use sparse transitions. Estimate matrix squaring as
+        # O(q * nnz * log(hi)) rather than dense O(q^3): mat_mul skips zeros,
+        # and a fixed hi threshold can force DP even when measured sparse
+        # exponentiation is substantially cheaper for small minimized DFAs.
         dp_cost = hi * nnz + q
-        mat_cost = (q ** 3) * max(1, hi.bit_length()) * 2
-        if hi <= 256 or dp_cost <= mat_cost:
+        matrix_cost = q * nnz * max(1, hi.bit_length()) * 2
+        if dp_cost <= matrix_cost:
             return self.count_dp(lo, hi)
         return self.count_matrix(lo, hi)
 

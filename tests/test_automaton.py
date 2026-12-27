@@ -412,6 +412,22 @@ def test_policy_dfa_matrix_equals_dp_for_ranges():
         assert dfa.count_matrix(3, n) == dfa.count_dp(3, n)
 
 
+def test_policy_dfa_auto_uses_sparse_matrix_when_estimated_cheaper(monkeypatch):
+    dfa = PolicyDFA([0, 1], 1, ["aa", "ab", "ba"], ["ab", "12"])
+    expected = dfa.count_matrix(0, 128)
+    matrix_calls = []
+    matrix_count = dfa.count_matrix
+
+    def counted_matrix(lo, hi):
+        matrix_calls.append((lo, hi))
+        return matrix_count(lo, hi)
+
+    monkeypatch.setattr(dfa, "count_matrix", counted_matrix)
+    monkeypatch.setattr(dfa, "count_dp", lambda *_args: pytest.fail("auto should select sparse matrix"))
+    assert dfa.count(0, 128) == expected
+    assert matrix_calls == [(0, 128)]
+
+
 def test_policy_dfa_auto_uses_correct_result_for_long_range():
     dfa = PolicyDFA([], 0, ["aa"], ["ab"])
     # Với alphabet {"a","b"} cấm "aa": dãy Fibonacci; kiểm tra khoảng dài.

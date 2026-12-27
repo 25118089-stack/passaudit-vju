@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-27T22:44:10.791950+00:00",
+  "seed": 20261228,
+  "repeats": 3,
+  "quantile_method": "linear interpolation on sorted sample (position=(n-1)*p)",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "logical_cpu_count": 12,
+    "ram_total_bytes": 16890322944,
+    "python": "3.14.4",
+    "python_implementation": "CPython",
+    "node": null,
+    "npm": null,
+    "docker": null
+  },
+  "benchmarks": {
+    "count_len_128": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 0.0255,
+      "q1_ms": 0.023450000000000002,
+      "q3_ms": 0.034749999999999996,
+      "iqr_ms": 0.011299999999999998,
+      "min_ms": 0.0214,
+      "max_ms": 0.044,
+      "samples_ms": [
+        0.044,
+        0.0255,
+        0.0214
+      ]
+    },
+    "dfa_dp_before_route": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 0.2127,
+      "q1_ms": 0.21255,
+      "q3_ms": 0.25020000000000003,
+      "iqr_ms": 0.037650000000000024,
+      "min_ms": 0.2124,
+      "max_ms": 0.2877,
+      "samples_ms": [
+        0.2877,
+        0.2124,
+        0.2127
+      ]
+    },
+    "dfa_auto_route": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 0.12329999999999999,
+      "q1_ms": 0.12185,
+      "q3_ms": 0.1409,
+      "iqr_ms": 0.019050000000000015,
+      "min_ms": 0.1204,
+      "max_ms": 0.1585,
+      "samples_ms": [
+        0.1585,
+        0.12329999999999999,
+        0.1204
+      ]
+    },
+    "dfa_matrix_reference": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 0.1188,
+      "q1_ms": 0.11689999999999999,
+      "q3_ms": 0.1201,
+      "iqr_ms": 0.0031999999999999963,
+      "min_ms": 0.115,
+      "max_ms": 0.1214,
+      "samples_ms": [
+        0.1214,
+        0.1188,
+        0.115
+      ]
+    },
+    "bloom_build_3000": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 1594.1241,
+      "q1_ms": 1568.1984999999997,
+      "q3_ms": 1620.1259000000002,
+      "iqr_ms": 51.92740000000029,
+      "min_ms": 1542.2729,
+      "max_ms": 1646.1277,
+      "samples_ms": [
+        1542.2729,
+        1646.1277,
+        1594.1241
+      ]
+    },
+    "bloom_lookup_1000": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 387.7172,
+      "q1_ms": 385.6789,
+      "q3_ms": 407.856,
+      "iqr_ms": 22.177100000000006,
+      "min_ms": 383.6406,
+      "max_ms": 427.9948,
+      "samples_ms": [
+        387.7172,
+        427.9948,
+        383.6406
+      ]
+    },
+    "markov_mc_250": {
+      "status": "measured",
+      "n": 3,
+      "unit": "ms",
+      "median_ms": 19.8242,
+      "q1_ms": 19.757749999999998,
+      "q3_ms": 28.0289,
+      "iqr_ms": 8.271150000000002,
+      "min_ms": 19.6913,
+      "max_ms": 36.233599999999996,
+      "samples_ms": [
+        36.233599999999996,
+        19.8242,
+        19.6913
+      ]
+    },
+    "extension_evaluate_password": {
+      "status": "skipped",
+      "reason": "Node.js is not installed; extension evaluation could not be measured.",
+      "n": 0,
+      "unit": "ms",
+      "median_ms": null,
+      "q1_ms": null,
+      "q3_ms": null,
+      "iqr_ms": null
+    }
+  },
+  "optimization_comparison": {
+    "same_policy_count": "49022470950016013858117720948647919856273143976377616",
+    "dfa_states_raw": 7,
+    "dfa_states_hopcroft": 5,
+    "profiled_phase": "after",
+    "profile": {
+      "file": "E:\\passaudit-vju\\results\\m12\\benchmark\\profiles\\dfa_auto_after.prof",
+      "total_calls": 228,
+      "primitive_calls": 228,
+      "total_time_seconds": 0.00034340000000000005,
+      "top_cumulative": [
+        {
+          "function": "benchmark.py:285:<lambda>",
+          "calls": 1,
+          "self_seconds": 7.8e-06,
+          "cumulative_seconds": 0.00032
+        },
+        {
+          "function": "dfa.py:472:count",
+          "calls": 1,
+          "self_seconds": 2.4900000000000002e-05,
+          "cumulative_seconds": 0.0003122
+        },
+        {
+          "function": "dfa.py:467:count_matrix",
+          "calls": 1,
+          "self_seconds": 5.9e-06,
+          "cumulative_seconds": 0.00027380000000000004
+        },
+        {
+          "function": "dfa.py:451:_prefix_matrix",
+          "calls": 2,
+          "self_seconds": 1.27e-05,
+          "cumulative_seconds": 0.0002658
+        },
+        {
+          "function": "dfa.py:65:mat_pow",
+          "calls": 1,
+          "self_seconds": 3.21e-05,
+          "cumulative_seconds": 0.0002531
+        },
+        {
+          "function": "dfa.py:30:mat_mul",
+          "calls": 8,
+          "self_seconds": 0.0001651,
+          "cumulative_seconds": 0.00021400000000000002
+        },
+        {
+          "function": "~:0:<method 'disable' of '_lsprof.Profiler' objects>",
+          "calls": 1,
+          "self_seconds": 3.99e-05,
+          "cumulative_seconds": 3.99e-05
+        },
+        {
+          "function": "dfa.py:39:<genexpr>",
+          "calls": 56,
+          "self_seconds": 1.6000000000000003e-05,
+          "cumulative_seconds": 2.2100000000000002e-05
+        },
+        {
+          "function": "~:0:<built-in method builtins.len>",
+          "calls": 135,
+          "self_seconds": 1.81e-05,
+          "cumulative_seconds": 1.81e-05
+        },
+        {
+          "function": "dfa.py:102:_validate_range",
+          "calls": 2,
+          "self_seconds": 1.08e-05,
+          "cumulative_seconds": 1.3300000000000001e-05
+        },
+        {
+          "function": "dfa.py:74:<genexpr>",
+          "calls": 7,
+          "self_seconds": 4.9000000000000005e-06,
+          "cumulative_seconds": 5.9e-06
+        },
+        {
+          "function": "~:0:<built-in method builtins.isinstance>",
+          "calls": 10,
+          "self_seconds": 2.9e-06,
+          "cumulative_seconds": 2.9e-06
+        }
+      ],
+      "text": "         228 function calls in 0.000 seconds\n\n   Ordered by: cumulative time\n   List reduced from 14 to 12 due to restriction <12>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    0.000    0.000 benchmark.py:285(<lambda>)\n        1    0.000    0.000    0.000    0.000 dfa.py:472(count)\n        1    0.000    0.000    0.000    0.000 dfa.py:467(count_matrix)\n        2    0.000    0.000    0.000    0.000 dfa.py:451(_prefix_matrix)\n        1    0.000    0.000    0.000    0.000 dfa.py:65(mat_pow)\n        8    0.000    0.000    0.000    0.000 dfa.py:30(mat_mul)\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n       56    0.000    0.000    0.000    0.000 dfa.py:39(<genexpr>)\n      135    0.000    0.000    0.000    0.000 {built-in method builtins.len}\n        2    0.000    0.000    0.000    0.000 dfa.py:102(_validate_range)\n        7    0.000    0.000    0.000    0.000 dfa.py:74(<genexpr>)\n       10    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}\n\n\n"
+    },
+    "before_route": "DP over Hopcroft-minimized DFA (same behavior as previous auto heuristic at hi <= 256)",
+    "after_route": "PolicyDFA.count(method='auto'), cost-selected between DP and sparse matrix exponentiation",
+    "dp_median_ms": 0.2127,
+    "auto_median_ms": 0.12329999999999999,
+    "speedup_dp_over_auto": 1.7250608272506083
+  },
+  "acceptance_checks": {
+    "N1_count_len_128_under_1_second": true,
+    "N3_bloom_10m_within_20mb": true,
+    "N3_extension_under_50ms": null
+  },
+  "n3_bloom_design": {
+    "design_items": 10000000,
+    "file_bytes": 19000032,
+    "max_bytes": 20000000,
+    "within_budget": true
+  }
+}

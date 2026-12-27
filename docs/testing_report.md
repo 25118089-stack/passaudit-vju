@@ -7,17 +7,17 @@
 
 | Hạng mục | Kết quả |
 |---|---:|
-| Unit/property tests | **198 passed, 3 skipped** |
+| Unit/property tests | **199 passed, 3 skipped** |
 | Line coverage toàn `core/` | **1,731 / 1,803 = 96.01%** |
-| Branch coverage toàn `core/` | **698 / 770 = 90.65%** |
-| Statement + branch coverage tổng hợp | **94.40%** |
+| Branch coverage toàn `core/` | **697 / 770 = 90.52%** |
+| Statement + branch coverage tổng hợp | **94.36%** |
 | Ngưỡng bắt buộc | 85% — **đạt** |
 | Mục tiêu mở rộng | 90% — **đạt** |
 | Mutation testing `core/counting.py` | **359 killed / 460 mutant = 78.04%** |
 | Mutant sống sót | **101** |
 | Mutant không có test / timeout | **0 / 0** |
 
-Lượt kiểm chứng cuối chạy `python -m pytest -rs --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing`: **198 passed, 3 skipped**, line coverage **96.01%**, branch coverage **90.65%**, coverage tổng hợp **94.40%**. Có một cảnh báo deprecation từ `starlette.testclient`/`httpx`; test suite vẫn thành công. Mutation testing không chạy lại theo yêu cầu; số liệu mutmut ở trên được giữ nguyên vì `core/` không thay đổi.
+Lượt kiểm chứng sau tối ưu M12 chạy `python -m pytest --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing`: **199 passed, 3 skipped**, line coverage **96.01%**, branch coverage **90.52%**, coverage tổng hợp **94.36%**. Có một cảnh báo deprecation từ `starlette.testclient`/`httpx`; test suite vẫn thành công. Mutation testing không chạy lại theo yêu cầu; số liệu mutmut ở trên được giữ nguyên vì `core/` không thay đổi.
 
 Coverage theo một số mô-đun lõi:
 

@@ -83,7 +83,7 @@ Cấu trúc hiện tại:
 - [ ] **R5** Ghi nguồn, giấy phép, ngày truy cập cho mọi dữ liệu; không commit dữ liệu thô nhạy cảm — *M0, M3, M4, M5, M14*
 - [ ] **R6** Xử lý lỗi input không crash, hiển thị bước tính/chứng nhận/trực quan hóa — *M7, M8, M9*
 - [ ] **R7** Chạy 1 lệnh / Docker / sẵn sàng demo — *M12*
-- [ ] **R8** Benchmark median & IQR, cấu hình máy, profiler, ít nhất 1 vòng tối ưu trước/sau — *M12*
+- [x] **R8** Benchmark median & IQR, cấu hình máy, profiler, ít nhất 1 vòng tối ưu trước/sau — *M12*
 - [ ] **R9** GitHub Actions CI (`pytest`, coverage, `mypy`, `tsc`, Lean 4) + quy trình PR review — *M13*
 - [ ] **Hướng mở rộng (bắt buộc $\ge 1$)** Chọn **PCFG (Weir et al., 2009)** làm chính (tùy chọn bonus: #NFA FPRAS) — *M10*
 
@@ -439,7 +439,7 @@ python experiments/compare_markov_pcfg.py --help
 - Cập nhật các unit test còn thiếu để **độ phủ nhánh (branch coverage) của `core/` $\ge 85\%$** (mục tiêu $\ge 90\%$)
 - `docs/testing_report.md` (báo cáo coverage, danh sách bất biến Hypothesis, **kết quả mutation testing** bằng `mutmut` trên ít nhất 1 mô-đun lõi kèm tỷ lệ đột biến bị phát hiện & phân tích các mutant sống sót)
 
-**Kết quả kiểm chứng cuối (2026-12-28):** `pytest -rs --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing` — **198 passed, 3 skipped**; line coverage `core/` **1,731/1,803 = 96.01%**; branch coverage **698/770 = 90.65%**; coverage tổng hợp **94.40%**. Ba skip là cross-check Node.js tùy chọn trong `tests/test_bloom.py` (Node.js ≥18 không có trong `PATH`/`PASSAUDIT_NODE`); chi tiết xem `docs/testing_report.md`.
+**Kết quả kiểm chứng sau tối ưu M12 (2026-12-28):** `pytest --cov=core --cov-branch --cov-fail-under=85 --cov-report=term-missing` — **199 passed, 3 skipped**; line coverage `core/` **1,731/1,803 = 96.01%**; branch coverage **697/770 = 90.52%**; coverage tổng hợp **94.36%**. Ba skip là cross-check Node.js tùy chọn trong `tests/test_bloom.py` (Node.js ≥18 không có trong `PATH`/`PASSAUDIT_NODE`); chi tiết xem `docs/testing_report.md`.
 
 **Các bất biến bắt buộc cho Hypothesis:**
 - **T1 (`counting`):** `count_len(s, req, l) == brute(s, req, l)` với $|Σ| \le 6, l \le 6$; `sum(count_len_steps) == count_len`; `count_len(s, req, l) <= s**l`; dấu bằng khi $m=0$, hoặc $m=1$, lớp duy nhất phủ $Σ$ và $l\ge1$; mọi trường hợp khác giảm nghiêm; bất biến hoán vị thứ tự `req`.
@@ -466,15 +466,19 @@ mutmut results --all true
 **File tạo/sửa:**
 - `experiments/benchmark.py` (ghi thông số CPU/RAM/OS/Python, lặp đủ số lần vd $R = 30$, báo cáo **median & IQR** cho: `counting` $\ell=128$, DFA DP đệ quy vs Hopcroft + Matrix Exp, Bloom lookup/build, Markov MC, Extension eval; lưu profile `cProfile` trước/sau)
 - `experiments/run_all.py` (chạy lại toàn bộ thực nghiệm từ seed cố định và xuất toàn bộ bảng/biểu đồ vào `results/`)
-- `Dockerfile`, `docker-compose.yml` (build frontend + chạy FastAPI phục vụ cả API lẫn web static bằng 1 lệnh)
-- `run.bat`, `run.sh` (cập nhật chạy server FastAPI mới, hỗ trợ 1 lệnh không cần Docker)
+- `Dockerfile`, `docker-compose.yml`, `.dockerignore` (multi-stage build frontend + FastAPI phục vụ API và static web)
+- `run.bat`, `run.sh`, `run.ps1` (một lệnh chạy FastAPI + static frontend; tự build khi có Node/npm)
+- `.gitignore` (bỏ qua binary/profile/artifact sinh trong `results/m12/`, chỉ để báo cáo nhẹ có thể được track)
+
+**Kết quả đo M12 (2026-12-28):** máy Windows 11, CPython 3.14.4, Intel64 Family 6 Model 151, 12 logical CPU, RAM 16,890,322,944 bytes; Node/npm và Docker không có trong PATH. Với seed `20261228`, R=30: N1 `count_len(94, [26,26,10,32], 128)` max **0.0422 ms**; Bloom thiết kế 10M mục **19,000,032 / 20,000,000 bytes**. DFA đếm cùng kết quả trên policy thử nghiệm; median DP cũ **0.1996 ms**, auto sau tối ưu **0.1092 ms**, nhanh hơn **1.83×**. Full bảng/IQR và profile lưu trong `results/m12/before/`, `results/m12/after/`; lượt `run_all.py --quick` đã chạy xong. Rà soát trước commit ghi nhận 30 file, tổng 19,097,001 bytes (18.212 MiB); `bloom.bin` 19,000,032 bytes là file duy nhất >1 MiB. Các binary/profiles/biểu đồ/CSV/log và synthetic corpus đã được `.gitignore` loại khỏi Git; chỉ báo cáo `.md/.json` (và `.txt` nếu có) được giữ lại.
 
 **Checklist:**
-- [ ] Ghi rõ cấu hình máy, phiên bản Python/Node/OS trong JSON/Markdown đầu ra.
-- [ ] Báo cáo đủ **trung vị (median)** và **khoảng tứ phân vị (IQR = Q3 − Q1)**.
-- [ ] Thực hiện tối thiểu **1 vòng tối ưu thực sự** dựa trên `cProfile` (ví dụ: đếm `Policy` bằng DP đệ quy → Hopcroft + sparse matrix exponentiation; hoặc tối ưu `BloomFilter.add`/`__contains__` theo byte ops) và lưu rõ số liệu trước/sau.
-- [ ] Xác nhận lại tất cả ngưỡng N1 ($\ell=128 < 1\text{ s}$), N3 (Bloom $\le 20\text{ MB}$, extension $< 50\text{ ms}$).
-- [ ] `docker compose up --build` (hoặc 1 lệnh `./run.sh` / `run.bat`) mở được app hoàn chỉnh.
+- [x] Ghi cấu hình CPU/RAM/OS/Python/Node trong JSON/Markdown (Node ghi `not installed`).
+- [x] Báo cáo median và IQR (R=30 cho benchmark đầy đủ).
+- [x] Thực hiện vòng tối ưu cost-based DP → sparse matrix, kiểm tra count không đổi và lưu cProfile trước/sau.
+- [x] N1 $\ell=128 < 1\text{ s}$ và Bloom N3 $\le 20\text{ MB}$ đã đo đạt.
+- [ ] Extension evaluation $< 50\text{ ms}$ chưa đo được do Node/npm vắng mặt.
+- [ ] `docker compose up --build` chưa xác nhận được do Docker không có trong môi trường; Dockerfile/Compose và launcher đã được tạo.
 
 **Kiểm chứng:**
 ```bash

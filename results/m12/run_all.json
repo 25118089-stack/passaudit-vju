@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-27T22:44:57.639710+00:00",
+  "seed": 20261228,
+  "mode": "quick",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "node": null,
+    "docker": null
+  },
+  "experiments": [
+    {
+      "name": "benchmark",
+      "status": "passed",
+      "return_code": 0,
+      "elapsed_seconds": 8.436951000010595,
+      "command": [
+        "C:\\Users\\LENOVO\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "E:\\passaudit-vju\\experiments\\benchmark.py",
+        "--seed",
+        "20261228",
+        "--phase",
+        "after",
+        "--output-dir",
+        "E:\\passaudit-vju\\results\\m12\\benchmark",
+        "--quick"
+      ],
+      "stdout_log": "results\\m12\\logs\\benchmark.stdout.log",
+      "stderr_log": "results\\m12\\logs\\benchmark.stderr.log",
+      "detail": null
+    },
+    {
+      "name": "bloom_build_verify",
+      "status": "passed",
+      "return_code": 0,
+      "elapsed_seconds": 46.143364299990935,
+      "command": [
+        "C:\\Users\\LENOVO\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "E:\\passaudit-vju\\experiments\\build_bloom.py",
+        "--synthetic",
+        "5000",
+        "--output",
+        "E:\\passaudit-vju\\results\\m12\\bloom\\bloom.bin",
+        "--report",
+        "E:\\passaudit-vju\\results\\m12\\bloom\\build_report.json",
+        "--negatives",
+        "2000",
+        "--member-sample",
+        "1000",
+        "--seed",
+        "20261228"
+      ],
+      "stdout_log": "results\\m12\\logs\\bloom_build_verify.stdout.log",
+      "stderr_log": "results\\m12\\logs\\bloom_build_verify.stderr.log",
+      "detail": null
+    },
+    {
+      "name": "markov_pcfg_synthetic_quick",
+      "status": "passed",
+      "return_code": 0,
+      "elapsed_seconds": 0.2684863999893423,
+      "command": [
+        "C:\\Users\\LENOVO\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "E:\\passaudit-vju\\experiments\\compare_markov_pcfg.py",
+        "--input",
+        "E:\\passaudit-vju\\results\\m12\\synthetic_corpus.txt",
+        "--test-size",
+        "30",
+        "--samples",
+        "40",
+        "--seed",
+        "20261228",
+        "--max-exponent",
+        "8",
+        "--output-dir",
+        "E:\\passaudit-vju\\results\\m12\\m10",
+        "--no-zxcvbn"
+      ],
+      "stdout_log": "results\\m12\\logs\\markov_pcfg_synthetic_quick.stdout.log",
+      "stderr_log": "results\\m12\\logs\\markov_pcfg_synthetic_quick.stderr.log",
+      "detail": null
+    },
+    {
+      "name": "eval_strength_m5",
+      "status": "skipped",
+      "detail": "Quick mode omits N2's required 100,000-test corpus run."
+    }
+  ],
+  "outputs": [
+    "E:\\passaudit-vju\\results\\m12\\run_all.json",
+    "E:\\passaudit-vju\\results\\m12\\run_all.md",
+    "E:\\passaudit-vju\\results\\m12\\run_all.svg"
+  ]
+}
