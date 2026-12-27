@@ -49,9 +49,25 @@ Chế độ đầy đủ chạy M5/N2 với corpus cục bộ và **100.000 mẫ
 
 ## Kiểm thử
 
-- Backend: `python -m pytest tests -q` và `python test_web.py`
-- TypeScript/frontend: `cd frontend && npm run typecheck && npm run build`
-- Tiện ích: `chrome://extensions` → Developer mode → Load unpacked → thư mục `extension/`
+- Backend: `mypy core api` và `python -m pytest --cov=core --cov-branch --cov-fail-under=85`
+- Coverage `core/` đã đo: **branch coverage 90.52%** (697/770 nhánh, vượt ngưỡng R3 là 85%); **coverage tổng hợp (combined) 94.36%**. Hai số liệu này là hai chỉ số khác nhau.
+- Extension: `cd extension && npm install && npx tsc --noEmit && npm test && npm run build`
+- Frontend: `cd frontend && npm install && npx tsc --noEmit && npm test && npm run build`
+- Nạp tiện ích thủ công: `chrome://extensions` → Developer mode → Load unpacked → thư mục `extension/`
+
+## CI và quy trình Pull Request (R9)
+
+GitHub Actions chạy các job `python`, `typescript` và `lean` khi có push lên `main` hoặc mở/cập nhật Pull Request. PR cần CI xanh và ít nhất một review được chấp thuận trước khi merge.
+
+Để bật bảo vệ nhánh trên GitHub:
+
+1. Mở **Settings → Rules → Rulesets** (hoặc **Branches → Branch protection rules**) và tạo rule áp dụng cho `main`.
+2. Bật yêu cầu Pull Request trước khi merge và đặt **Required approvals** là `1` hoặc cao hơn.
+3. Bật **Require status checks to pass** rồi chọn đủ các job `python`, `typescript`, `lean` sau khi workflow đã chạy ít nhất một lần.
+4. (Khuyến nghị) Bật **Require conversation resolution** và yêu cầu nhánh cập nhật với `main` trước khi merge.
+5. Lưu ruleset/rule. Có thể bật áp dụng cả với administrators nếu muốn không cho phép bypass.
+
+PR mới dùng checklist ở `.github/pull_request_template.md`.
 
 ## Ví dụ tính tay
 Σ={a,b,1}, bắt buộc có chữ và số.
