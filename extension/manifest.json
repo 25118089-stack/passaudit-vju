@@ -1,2 +1,20 @@
-{"manifest_version":3,"name":"PassAudit (demo)","version":"1.0","action":{"default_popup":"popup.html"},
-"content_security_policy":{"extension_pages":"default-src 'self'; connect-src 'none'"}}
+{
+  "manifest_version": 3,
+  "name": "PassAudit — kiểm tra mật khẩu cục bộ",
+  "version": "2.0.0",
+  "description": "Đánh giá mẫu mật khẩu và Bloom filter đã lộ hoàn toàn trên thiết bị.",
+  "action": {
+    "default_title": "PassAudit — kiểm tra cục bộ",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'"
+  }
+}

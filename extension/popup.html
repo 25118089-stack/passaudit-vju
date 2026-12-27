@@ -1,3 +1,28 @@
-<!doctype html><meta charset="utf-8"><body style="width:280px;font:14px system-ui">
-<p>Chỉ dùng mật khẩu giả khi demo.</p><input id="pw" type="password" autocomplete="off"><ul id="out"></ul>
-<script src="check.js"></script>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PassAudit — kiểm tra cục bộ</title>
+    <link rel="stylesheet" href="/src/popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>PassAudit</h1>
+      <p class="privacy">Mật khẩu chỉ được kiểm tra trên thiết bị này. Không gửi đi đâu.</p>
+      <label for="password">Mật khẩu cần kiểm tra</label>
+      <input id="password" type="password" autocomplete="off" spellcheck="false" />
+      <label class="toggle"><input id="show-password" type="checkbox" /> Hiện mật khẩu</label>
+      <section aria-live="polite" aria-atomic="true">
+        <p id="strength" class="strength">Nhập mật khẩu để bắt đầu</p>
+        <p id="summary" class="summary"></p>
+        <ul id="findings"></ul>
+        <p id="breach" class="breach"></p>
+        <p id="timing" class="timing"></p>
+      </section>
+      <p class="disclaimer">Ước lượng cục bộ chỉ nhận diện một số mẫu đã biết; không thay thế trình quản lý mật khẩu.</p>
+    </main>
+    <script src="/bloom-data.js"></script>
+    <script type="module" src="/src/popup.ts"></script>
+  </body>
+</html>

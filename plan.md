@@ -356,11 +356,13 @@ mypy api
 - `extension/tests/` (Vitest: test khớp `bloom_vectors.json`, test phát hiện từng mẫu yếu, benchmark tốc độ đánh giá `< 50 ms`/lần gõ)
 
 **Checklist:**
-- [ ] Sửa toàn bộ bug từ `extension/check.js` (date validation thực tế như từ chối `31/02/2025`, leet đa dạng, báo nhiều mẫu cùng lúc, không dùng biến DOM toàn cục).
-- [ ] Xác minh `bloomReader.ts` khớp 100% với `core/bloom.py` qua `tests/fixtures/bloom_vectors.json`.
-- [ ] Nếu `data/bloom.bin` đã build thì script build copy vào `extension/dist/bloom.bin` (và kiểm tra size $\le 20\text{ MB}$).
-- [ ] Benchmark thực tế: đánh giá mỗi lần gõ mật khẩu `< 50 ms` (báo cáo trung vị + p95).
-- [ ] Kiểm chứng quyền riêng tư: CSP `connect-src 'none'` + hướng dẫn/script test DevTools Network xác nhận **0 request gửi ra ngoài**.
+- [x] Sửa bug từ `extension/check.js`: kiểm tra ngày lịch hợp lệ (từ chối `31/02/2025`), leet đa dạng, nhiều mẫu cùng lúc, không dùng biến DOM toàn cục.
+- [ ] Xác minh chạy thực tế `bloomReader.ts` khớp 100% với `core/bloom.py` qua `tests/fixtures/bloom_vectors.json` (Vitest đã được thêm).
+- [x] Build đọc `data/bloom.bin` hoặc `data/raw/bloom.bin`, từ chối file nguồn >20 MB và đóng gói Bloom cục bộ trong `bloom-data.js` (không copy bản nhị phân thừa vào `dist/`); nguồn hiện có là 19.000.032 byte.
+- [ ] Benchmark thực tế: đánh giá mỗi lần gõ mật khẩu `< 50 ms` (test báo trung vị + p95 đã được thêm; chưa chạy trên máy này).
+- [x] Giữ CSP `connect-src 'none'`, không khai báo host permissions, thêm kiểm tra tĩnh và hướng dẫn DevTools Network để xác nhận **0 request gửi ra ngoài**.
+
+> Runtime pending: (chờ chạy trên máy có Node.js: `npm install && npm run typecheck && npm test && npm run build` + xác nhận DevTools Network). Trong môi trường hiện tại chưa có `node`/`npm`; các mục kiểm tra runtime/benchmark vẫn để mở.
 
 **Kiểm chứng:**
 ```bash

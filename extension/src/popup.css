@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { width: 360px; margin: 0; color: #172033; background: #f7f9fc; font: 14px/1.45 system-ui, sans-serif; }
+main { padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 19px; }
+.privacy { margin: 0 0 16px; color: #176b48; font-size: 12px; }
+label { display: block; margin: 10px 0 5px; font-weight: 600; }
+input[type="password"], input[type="text"] { width: 100%; padding: 9px 10px; border: 1px solid #aeb8c8; border-radius: 6px; font: inherit; }
+.toggle { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.strength { margin: 14px 0 3px; font-size: 16px; font-weight: 700; }
+.summary, .timing, .disclaimer { color: #526078; font-size: 11px; }
+#findings { padding-left: 20px; margin: 8px 0; }
+#findings li { margin: 4px 0; overflow-wrap: anywhere; }
+.breach { padding: 7px; border-radius: 5px; font-weight: 600; }
+.breach.hit { color: #8b1e1e; background: #ffeded; }
+.breach.miss { color: #176b48; background: #e8f7ef; }
+.disclaimer { margin: 14px 0 0; }
