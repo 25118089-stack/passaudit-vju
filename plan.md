@@ -173,14 +173,14 @@ cd lean && lake build
 - `tests/test_automaton.py` (đối chiếu vét cạn với nhiều `bans`, kiểm chứng số đếm trước == sau Hopcroft, kiểm chứng `matrix_exp == dp`, benchmark $\ell = 128$ < 1s)
 
 **Checklist:**
-- [ ] Cài `AhoCorasick` từ đầu (xử lý danh sách chuỗi rỗng, chuỗi trùng, chuỗi là tiền tố/chuỗi con của nhau, ký tự ngoài bảng chữ cái).
-- [ ] Nhóm ký tự tương đương theo `(lớp ký tự, có xuất hiện trong bất kỳ chuỗi cấm nào hay không)`.
-- [ ] Xây dựng DFA tích có xét `required_classes`, `max_run = r`, `bans`.
-- [ ] Cài thuật toán **Hopcroft** tối thiểu hóa DFA (từ bảng nhóm ký tự tương đương, lưu trọng số ký tự mỗi cạnh).
+- [x] Cài `AhoCorasick` từ đầu (xử lý danh sách chuỗi rỗng, chuỗi trùng, chuỗi là tiền tố/chuỗi con của nhau, ký tự ngoài bảng chữ cái).
+- [x] Nhóm ký tự tương đương theo `(lớp ký tự, có xuất hiện trong bất kỳ chuỗi cấm nào hay không)`.
+- [x] Xây dựng DFA tích có xét `required_classes`, `max_run = r`, `bans`.
+- [x] Cài thuật toán **Hopcroft** tối thiểu hóa DFA (từ bảng nhóm ký tự tương đương, lưu trọng số ký tự mỗi cạnh).
   - *Lưu ý:* chú ý tách ký tự khi có ràng buộc `run <= r` (mỗi cạnh có thể lặp đúng ký tự vừa chọn với trọng số 1, hoặc chọn ký tự khác trong cùng nhóm với trọng số `len(chars) - 1`). Đảm bảo bất biến này đúng 100% trước khi gộp lớp tương đương trong Hopcroft!
-- [ ] Cài `mat_mul` và `mat_pow` số nguyên lớn (tối ưu bỏ qua phần tử 0 vì ma trận $A$ thường rất thưa!) và mẹo cộng dồn $\ell_1..\ell_2$ bằng thêm 1 trạng thái hút/tích lũy hoặc nhân vector theo từng bước khi khoảng ngắn.
-- [ ] Kiểm thử vét cạn trên bảng chữ nhỏ với **nhiều chuỗi cấm cùng lúc** (vd `["aa", "ab", "ba"]`).
-- [ ] Đảm bảo `count(0, 128)` chạy **< 1 giây** cho chính sách tiêu biểu có `r=2` và `bans=["admin", "1234", "qwerty"]`.
+- [x] Cài `mat_mul` và `mat_pow` số nguyên lớn (tối ưu bỏ qua phần tử 0 vì ma trận $A$ thường rất thưa!) và mẹo cộng dồn $\ell_1..\ell_2$ bằng thêm 1 trạng thái hút/tích lũy hoặc nhân vector theo từng bước khi khoảng ngắn.
+- [x] Kiểm thử vét cạn trên bảng chữ nhỏ với **nhiều chuỗi cấm cùng lúc** (vd `["aa", "ab", "ba"]`).
+- [x] Đảm bảo `count(0, 128)` chạy **< 1 giây** cho chính sách tiêu biểu có `r=2` và `bans=["admin", "1234", "qwerty"]`.
 
 **Kiểm chứng:**
 ```bash

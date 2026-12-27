@@ -1,82 +1,72 @@
 """Đếm/sinh bằng ô-tô-mát (lớp bắt buộc, lặp tối đa r, cấm chuỗi con), đếm mẫu mở khóa."""
-import secrets, string
-from functools import lru_cache
+from core.dfa import DEFAULT_CLASSES, PolicyDFA
 
-CLASSES = [string.ascii_lowercase, string.ascii_uppercase, string.digits, string.punctuation + " "]
+CLASSES = list(DEFAULT_CLASSES)
 ALPHA = "".join(CLASSES)  # 95 ký tự
 
-class Policy:
-    def __init__(self, req, r=0, ban="", classes=CLASSES):
-        if not 0 <= r <= 10 or len(ban) > 20:
+
+def _normalize_ban_inputs(ban, bans):
+    """Chuẩn hóa ``ban`` (str, tương thích ngược) và ``bans`` (list[str])."""
+    items = []
+
+    def add(value):
+        if value is None:
+            return
+        if isinstance(value, str):
+            if value:
+                items.append(value)
+            return
+        # Cho phép truyền thẳng danh sách vào tham số ban cũ.
+        if isinstance(value, (list, tuple, set, frozenset)):
+            for v in value:
+                add(v)
+            return
+        raise TypeError("Chuỗi cấm phải là str hoặc danh sách str")
+
+    add(ban)
+    add(bans)
+
+    unique = []
+    seen = set()
+    for b in items:
+        if len(b) > 20:
             raise ValueError("r phải từ 0–10, chuỗi cấm tối đa 20 ký tự")
-        need = sum(1 << i for i in req)
-        # ký tự trong chuỗi cấm xét riêng; các ký tự còn lại cùng lớp là tương đương
-        groups = [(i, c) for i, cl in enumerate(classes) for c in cl if c in ban]
-        groups += [(i, "".join(c for c in cl if c not in ban)) for i, cl in enumerate(classes)]
-        groups = [g for g in groups if g[1]]
+        if b not in seen:
+            seen.add(b)
+            unique.append(b)
+    return unique
 
-        def step(k, c):
-            s = ban[:k] + c
-            return next(j for j in range(min(len(s), len(ban)), -1, -1) if s.endswith(ban[:j]))
 
-        @lru_cache(None)
-        def edges(mask, k, last, run):
-            out = []
-            for g, (i, chars) in enumerate(groups):
-                nk = step(k, chars[0]) if ban else 0
-                if ban and nk == len(ban):
-                    continue
-                m = mask | 1 << i
-                if not r:
-                    out.append((len(chars), chars, (m, nk, -1, 0)))
-                    continue
-                if g == last:
-                    if run < r:  # lặp đúng ký tự vừa chọn
-                        out.append((1, None, (m, nk, g, run + 1)))
-                    rest = len(chars) - 1
-                else:
-                    rest = len(chars)
-                if rest:
-                    out.append((rest, chars, (m, nk, g, 1)))
-            return out
-
-        @lru_cache(None)
-        def ways(state, n):
-            if n == 0:
-                return int(state[0] & need == need)
-            return sum(w * ways(t, n - 1) for w, _, t in edges(*state))
-        self.edges, self.ways, self.start = edges, ways, (0, 0, -1, 0)
+class Policy:
+    def __init__(self, req, r=0, ban="", classes=CLASSES, bans=None):
+        if isinstance(r, bool) or not isinstance(r, int) or not 0 <= r <= 10:
+            raise ValueError("r phải từ 0–10, chuỗi cấm tối đa 20 ký tự")
+        self.req = list(req)
+        self.r = r
+        self.classes = list(classes)
+        self.bans = _normalize_ban_inputs(ban, bans)
+        self.dfa = PolicyDFA(self.req, r, bans=self.bans, classes=self.classes)
 
     def count(self, lo, hi):
         if not 0 <= lo <= hi <= 128:
             raise ValueError("Cần 0 ≤ tối thiểu ≤ tối đa ≤ 128")
-        return sum(self.ways(self.start, n) for n in range(lo, hi + 1))
+        return self.dfa.count(lo, hi)
 
-    def sample(self, lo, hi):
-        total = self.count(lo, hi)
-        if not total:
-            raise ValueError("Không có mật khẩu nào thỏa chính sách")
-        x = secrets.randbelow(total)
-        for n in range(lo, hi + 1):
-            c = self.ways(self.start, n)
-            if x < c:
-                break
-            x -= c
-        state, out = self.start, ""
-        for left in range(n, 0, -1):
-            for w, chars, t in self.edges(*state):
-                c = self.ways(t, left - 1)
-                if x < w * c:
-                    q, x = divmod(x, c)
-                    if chars is None:
-                        out += out[-1]
-                    else:
-                        pool = chars.replace(out[-1], "") if w < len(chars) else chars
-                        out += pool[q]
-                    state = t
-                    break
-                x -= w * c
-        return out
+    def count_dp(self, lo, hi):
+        if not 0 <= lo <= hi <= 128:
+            raise ValueError("Cần 0 ≤ tối thiểu ≤ tối đa ≤ 128")
+        return self.dfa.count_dp(lo, hi)
+
+    def count_matrix(self, lo, hi):
+        if not 0 <= lo <= hi <= 128:
+            raise ValueError("Cần 0 ≤ tối thiểu ≤ tối đa ≤ 128")
+        return self.dfa.count_matrix(lo, hi)
+
+    def sample(self, lo, hi, rng=None):
+        if not 0 <= lo <= hi <= 128:
+            raise ValueError("Cần 0 ≤ tối thiểu ≤ tối đa ≤ 128")
+        return self.dfa.sample(lo, hi, rng=rng)
+
 
 def patterns():
     """Số mẫu mở khóa độ dài 1..9."""
