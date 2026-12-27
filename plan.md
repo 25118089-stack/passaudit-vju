@@ -201,12 +201,12 @@ pytest tests/test_automaton.py
 - `tests/test_sampling.py` (kiểm định $\chi^2$ trên các chính sách có $\le 10^4$ mật khẩu với seed cố định + so sánh số lần lặp thực nghiệm vs lý thuyết của rejection sampling)
 
 **Checklist:**
-- [ ] `sample_uniform(policy, lo, hi, rng=None)` hỗ trợ cả `secrets` (production) lẫn `random.Random(seed)` (test tái lập).
-- [ ] Không dùng đệ quy sâu khi `hi=128`; xác thực không bao giờ lỗi `IndexError` ngay cả khi có nhiều chuỗi cấm & `r > 0`.
-- [ ] Cài `rejection_sample()` và hàm tính số lần lặp kỳ vọng $|\Sigma|^\ell / N(\ell)$ (dùng cho T3 & báo cáo).
-- [ ] Kiểm định $\chi^2$ (dùng `scipy.stats.chisquare` chỉ làm thống kê test, R1) cho ít nhất 5 chính sách khác nhau có $N \le 10^4$ (cả có `r`, có `bans`, và `lo < hi`), đảm bảo p-value hợp lý (vd $p > 0.01$ trên seed cố định).
-- [ ] Chuẩn bị `data/vi_wordlist.txt` (lọc sạch, không trùng lặp, ghi rõ nguồn + giấy phép + ngày truy cập vào `data/README.md`).
-- [ ] `generate_passphrase(num_words=6, separator="-", add_digit=False)` dùng `secrets.randbelow` (không bias modulo), trả về kèm entropy $\log_2(|W|^k)$ chính xác.
+- [x] `sample_uniform(policy, lo, hi, rng=None)` hỗ trợ cả `secrets` (production) lẫn `random.Random(seed)` (test tái lập).
+- [x] Không dùng đệ quy sâu khi `hi=128`; xác thực không bao giờ lỗi `IndexError` ngay cả khi có nhiều chuỗi cấm & `r > 0`.
+- [x] Cài `rejection_sample()` và hàm tính số lần lặp kỳ vọng $|\Sigma|^\ell / N(\ell)$ (dùng cho T3 & báo cáo).
+- [x] Kiểm định $\chi^2$ (dùng `scipy.stats.chisquare` chỉ làm thống kê test, R1) cho ít nhất 5 chính sách khác nhau có $N \le 10^4$ (cả có `r`, có `bans`, và `lo < hi`), đảm bảo p-value hợp lý (vd $p > 0.01$ trên seed cố định).
+- [x] Chuẩn bị `data/vi_wordlist.txt` (lọc sạch, không trùng lặp, ghi rõ nguồn + giấy phép + ngày truy cập vào `data/README.md`).
+- [x] `generate_passphrase(num_words=6, separator="-", add_digit=False)` dùng `secrets.randbelow` (không bias modulo), trả về kèm entropy $\log_2(|W|^k)$ chính xác.
 
 **Kiểm chứng:**
 ```bash
