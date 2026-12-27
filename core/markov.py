@@ -145,12 +145,12 @@ class MarkovModel:
             cached = self._cdf_cache.get(context)
             if cached is None:
                 tokens = self.vocabulary
-                cumulative = []
+                cumulative_values: list[float] = []
                 total = 0.0
                 for candidate in tokens:
                     total += self._conditional_probability(context, candidate)
-                    cumulative.append(total)
-                cached = (tuple(cumulative), tokens)
+                    cumulative_values.append(total)
+                cached = (tuple(cumulative_values), tokens)
                 self._cdf_cache[context] = cached
             cumulative, tokens = cached
             point = source.random() * cumulative[-1]

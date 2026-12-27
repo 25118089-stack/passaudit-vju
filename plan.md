@@ -326,11 +326,11 @@ pytest tests/test_patterns.py
 - `POST /api/patterns` & `POST /api/pins` — thống kê mẫu mở khóa $3\times 3$ và đếm PIN
 
 **Checklist:**
-- [ ] Mọi input sai định dạng (chuỗi rỗng, số âm, `min > max`, `hi > 128`, `speed <= 0`, JSON lỗi, body quá lớn) đều trả HTTP `400`/`422` kèm thông báo tiếng Việt dễ hiểu, không stack trace.
-- [ ] Tự động có Swagger docs tại `/docs`.
-- [ ] CORS chỉ bật cho localhost dev.
-- [ ] **Không** tạo endpoint nhận mật khẩu thô của người dùng để kiểm tra sức mạnh/Bloom (giữ đúng cam kết quyền riêng tư của Đề 15 — việc đánh giá 1 mật khẩu cụ thể chạy 100% ở client/extension!).
-- [ ] Mọi test API pass.
+- [x] Mọi input sai định dạng (chuỗi rỗng, số âm, `min > max`, `hi > 128`, `speed <= 0`, JSON lỗi, body quá lớn) đều trả HTTP `400`/`422` kèm thông báo tiếng Việt dễ hiểu, không stack trace.
+- [x] Tự động có Swagger docs tại `/docs`.
+- [x] CORS chỉ bật cho localhost dev.
+- [x] **Không** tạo endpoint nhận mật khẩu thô của người dùng để kiểm tra sức mạnh/Bloom (giữ đúng cam kết quyền riêng tư của Đề 15 — việc đánh giá 1 mật khẩu cụ thể chạy 100% ở client/extension!).
+- [x] Mọi test API pass.
 
 **Kiểm chứng:**
 ```bash

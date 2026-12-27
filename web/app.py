@@ -1,50 +1,55 @@
-import json, sys, pathlib
-from http.server import BaseHTTPRequestHandler, HTTPServer
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from core.counting import entropy
-from core.advanced import Policy, patterns
+"""Legacy launcher and ``handle`` adapter for the FastAPI service.
 
-KEYS = ["lower", "upper", "digit", "symbol"]
+``run.bat`` and ``run.sh`` still execute this module; the actual HTTP service is
+served by Uvicorn and defined in :mod:`api.main`.
+"""
+from __future__ import annotations
 
-def handle(path, d):
+import pathlib
+import sys
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from api.main import _policy_result  # noqa: E402
+from api.schemas import CountRequest  # noqa: E402
+from core.advanced import patterns  # noqa: E402
+
+
+def handle(path: str, data: dict[str, Any]) -> dict[str, Any] | list[int]:
+    """Compatibility adapter used by the original ``test_web.py``."""
     if path == "/api/patterns":
         return patterns()
-    req = sorted({KEYS.index(k) for k in d["required"]})
-    lo, hi = int(d["min"]), int(d["max"])
-    p = Policy(req, int(d["r"]), str(d["ban"]))
+    if path not in {"/api/count", "/api/sample"}:
+        raise ValueError("Endpoint không được hỗ trợ")
+
+    payload = dict(data)
+    if "bans" not in payload and payload.get("ban"):
+        payload["bans"] = [payload.pop("ban")]
+    else:
+        payload.pop("ban", None)
+    payload.setdefault("alphabet_mode", "ascii95")
+    if isinstance(payload.get("speed"), str):
+        parsed_speed = float(payload["speed"])
+        payload["speed"] = int(parsed_speed) if parsed_speed.is_integer() else parsed_speed
+    request = CountRequest(**payload)
     if path == "/api/sample":
-        return {"password": p.sample(lo, hi)}
-    speed = int(d["speed"])
-    if speed <= 0:
-        raise ValueError("Tốc độ thử phải dương")
-    n = p.count(lo, hi)
-    return {"count": str(n), "entropy": entropy(n), "seconds": n / (2 * speed)}
+        from api.main import _build_dfa
+        from core.sampling import sample_uniform
 
-class H(BaseHTTPRequestHandler):
-    def send(self, code, body, kind):
-        self.send_response(code)
-        self.send_header("Content-Type", kind + "; charset=utf-8")
-        self.end_headers()
-        self.wfile.write(body)
+        return {"password": sample_uniform(_build_dfa(request), request.min, request.max)}
+    return _policy_result(request)
 
-    def do_GET(self):
-        if self.path != "/":
-            return self.send(404, b"Not found", "text/plain")
-        self.send(200, pathlib.Path(__file__).with_name("index.html").read_bytes(), "text/html")
 
-    def do_POST(self):
-        if self.path not in ("/api/count", "/api/sample", "/api/patterns"):
-            return self.send(404, b"Not found", "text/plain")
-        try:
-            size = int(self.headers["Content-Length"])
-            if not 0 < size <= 10000:
-                raise ValueError("Yêu cầu không hợp lệ")
-            code, out = 200, handle(self.path, json.loads(self.rfile.read(size)))
-        except (ValueError, KeyError, TypeError) as e:
-            code, out = 400, {"error": str(e)}
-        self.send(code, json.dumps(out).encode(), "application/json")
+def main() -> None:
+    import uvicorn
 
-if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     print(f"Mở http://127.0.0.1:{port}")
-    HTTPServer(("127.0.0.1", port), H).serve_forever()
+    uvicorn.run("api.main:app", host="127.0.0.1", port=port, reload=False)
+
+
+if __name__ == "__main__":
+    main()

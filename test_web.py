@@ -27,4 +27,5 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError):
             handle("/api/count", {**d, "min": 9})
 
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()
