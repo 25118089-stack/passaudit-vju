@@ -415,9 +415,9 @@ cd frontend && npm run typecheck && npm run build
 - `tests/test_pcfg.py` (kiểm chứng phân tích cấu trúc song ánh/tái tạo nguyên văn mật khẩu, kiểm chứng tổng xác suất hợp lệ, test tái lập)
 
 **Checklist:**
-- [ ] Phân tích cấu trúc PCFG tách đúng `L/U/D/S` (và có thể tách ký tự đặc biệt/năm tùy chọn) sao cho nối các segment trả về đúng mật khẩu gốc.
-- [ ] Xử lý mật khẩu unseen (smoothing/backoff cho segment và base structure chưa gặp).
-- [ ] So sánh trực tiếp đường cong đoán (% mật khẩu bị đoán theo số lần đoán $10^k$) giữa Markov và PCFG trên cùng tập test, xuất biểu đồ PNG/SVG & JSON.
+- [x] Phân tích cấu trúc PCFG tách đúng `L/U/D/S` (và có thể tách ký tự đặc biệt/năm tùy chọn) sao cho nối các segment trả về đúng mật khẩu gốc.
+- [x] Xử lý mật khẩu unseen (smoothing/backoff cho segment và base structure chưa gặp).
+- [x] So sánh trực tiếp đường cong đoán (% mật khẩu bị đoán theo số lần đoán $10^k$) giữa Markov và PCFG trên cùng tập test, xuất biểu đồ PNG/SVG & JSON.
 - [ ] *(Tùy chọn bonus nếu dư thời gian)*: `core/nfa_fpras.py` mô phỏng xấp xỉ đếm #NFA (Arenas et al., 2021).
 
 **Kiểm chứng:**
