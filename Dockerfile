@@ -1,9 +1,11 @@
 # Build the React/Vite application, then serve its static bundle with FastAPI.
 FROM node:20-alpine AS frontend-build
+WORKDIR /app
+COPY frontend/package.json ./frontend/package.json
 WORKDIR /app/frontend
-COPY frontend/package.json ./package.json
 RUN npm install --no-audit --no-fund
 COPY frontend/ ./
+COPY extension/src/ /app/extension/src/
 RUN npm run build
 
 FROM python:3.12-slim AS runtime
