@@ -13,6 +13,8 @@ if (!passwordInput || !showPassword || !strength || !summary || !findings || !br
   throw new Error("PassAudit popup UI is incomplete");
 }
 
+const popup = { strength, summary, findings, breach, timing };
+
 let runId = 0;
 // Load the local PAFL data after the popup's first paint, before normal typing.
 window.setTimeout(() => {
@@ -20,12 +22,12 @@ window.setTimeout(() => {
 }, 0);
 
 function clear(): void {
-  strength.textContent = "Nhập mật khẩu để bắt đầu";
-  summary.textContent = "";
-  findings.replaceChildren();
-  breach.textContent = "";
-  breach.className = "breach";
-  timing.textContent = "";
+  popup.strength.textContent = "Nhập mật khẩu để bắt đầu";
+  popup.summary.textContent = "";
+  popup.findings.replaceChildren();
+  popup.breach.textContent = "";
+  popup.breach.className = "breach";
+  popup.timing.textContent = "";
 }
 
 passwordInput.addEventListener("input", () => {
