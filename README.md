@@ -1,6 +1,31 @@
-# PassAudit
+# PassAudit — M1–M14
 
-Ứng dụng phân tích không gian mật khẩu với FastAPI, giao diện React + TypeScript và tiện ích trình duyệt. Đánh giá mật khẩu trong giao diện web chạy hoàn toàn trong trình duyệt; nội dung không được gửi tới API.
+Ứng dụng phân tích không gian mật khẩu với FastAPI, giao diện React + TypeScript và tiện ích trình duyệt. Phiên bản nộp cuối kỳ: `v1.0` (chỉ gắn thẻ sau khi commit hoàn chỉnh và CI xanh).
+
+Đánh giá một mật khẩu cụ thể chạy hoàn toàn trong trình duyệt/extension; mật khẩu không được gửi tới API. Tài liệu toán, khung báo cáo, demo và khai báo AI nằm tại `docs/`.
+
+## Cài đặt native
+
+Yêu cầu khuyến nghị:
+
+- Python 3.10+ (đã kiểm thử 3.14.4);
+- Node.js 20+ và npm cho frontend/extension;
+- Docker Desktop/Engine nếu chạy container;
+- Git nếu cần clone, PR và tag.
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS/Linux
+# source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cd frontend && npm install && npm run build
+cd ..
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Mở `http://127.0.0.1:8000`. Khi frontend chưa build, API docs vẫn chạy tại `/docs`.
 
 ## Chạy giao diện phát triển
 
@@ -31,6 +56,23 @@ npm run build
 
 Sau đó khởi động FastAPI như bình thường và mở `http://127.0.0.1:8000`; ứng dụng lấy bundle từ `frontend/dist/`. Build trước khi khởi động tiến trình API để FastAPI gắn static assets. Khi chưa build, trang gốc hướng dẫn build và API docs vẫn dùng được.
 
+## Chạy bằng Docker
+
+```bash
+docker compose up --build
+```
+
+Mặc định truy cập `http://127.0.0.1:8000`; đổi cổng bằng `PORT=8080 docker compose up --build`. Dừng bằng `docker compose down`. Dockerfile tự build frontend và chạy Uvicorn.
+
+## Nạp extension
+
+1. Chạy `cd extension && npm install && npm run build` nếu muốn build lại.
+2. Mở `chrome://extensions` ở Chrome/Edge.
+3. Bật **Developer mode**.
+4. Chọn **Load unpacked** và chọn thư mục `extension/`.
+5. Mở popup; trên DevTools Network, xác nhận đánh giá cục bộ không tạo outbound request.
+6. Cài đặt CSP giữ `connect-src 'none'`; không cấp host permission ra ngoài.
+
 ## Thực nghiệm tái lập M12
 
 Chạy nhanh với dữ liệu synthetic và seed cố định:
@@ -53,7 +95,41 @@ Chế độ đầy đủ chạy M5/N2 với corpus cục bộ và **100.000 mẫ
 - Coverage `core/` đã đo: **branch coverage 90.52%** (697/770 nhánh, vượt ngưỡng R3 là 85%); **coverage tổng hợp (combined) 94.36%**. Hai số liệu này là hai chỉ số khác nhau.
 - Extension: `cd extension && npm install && npx tsc --noEmit && npm test && npm run build`
 - Frontend: `cd frontend && npm install && npx tsc --noEmit && npm test && npm run build`
+- Lean 4: `cd lean && lake build` và xác nhận không còn `sorry`/`axiom` tùy chế.
 - Nạp tiện ích thủ công: `chrome://extensions` → Developer mode → Load unpacked → thư mục `extension/`
+
+## Hướng mở rộng bắt buộc M10 — PCFG
+
+Đề mức `★★☆☆` yêu cầu ít nhất một hướng mở rộng để đạt điểm tối đa tiêu chí sản phẩm. PassAudit đã triển khai **PCFG theo Weir–Aggarwal–de Medeiros–Glodek (2009)** trong mô-đun cốt lõi, tách cấu trúc `L/U/D/S`, smoothing, xác suất segment/độ dài và đường cong đoán; triển khai được kiểm thử bằng unit test và script so sánh cùng seed với Markov.
+
+Kết quả PCFG quick synthetic chỉ là kiểm chứng tích hợp. Nó **không thay thế** nghiệm thu M5/N2 cần corpus thật và ≥100.000 mật khẩu test cùng đối chứng `zxcvbn`. Trạng thái M10 hiện tại: đã triển khai; kết quả N2 full với corpus/zxcvbn vẫn **pending**.
+
+## Dữ liệu, nguồn và giấy phép (R5)
+
+Nguồn đầy đủ, checksum và ngày truy cập được ghi trong `data/README.md`. Bảng dưới đây tách dữ liệu đang dùng thật khỏi dữ liệu tổng hợp/synthetic:
+
+| Dữ liệu | Trạng thái | Nguồn/giấy phép | Ngày truy cập | Ghi chú |
+|---|---|---|---|---|
+| `data/vi_wordlist.txt` | Đã nạp 2.583 từ | Việt WordList/Viet74K, GPL-2.0 | 2026-12-28 | Lọc NFD, `a-z`, loại trùng; dùng passphrase |
+| `data/raw/rockyou.txt` | Tài liệu/đã tải, không commit | SecLists/MIT; dữ liệu gốc RockYou | 2026-12-28 | M4 có thể dùng 10 triệu mục; dữ liệu thô nhạy cảm, không commit |
+| `data/raw/xato-net-10-million-passwords.txt` | Đã nạp/dùng làm corpus đối chứng; corpus không commit | SecLists/MIT/Xato | 2026-12-28 | Cần chạy full M5 với ≥100.000 test và zxcvbn; trạng thái N2: pending |
+| Tập synthetic Bloom/M10 | Tổng hợp, có seed `20261228` | Sinh từ script trong repository | Không áp dụng nguồn bên ngoài | Không dùng thay thế corpus mật khẩu rò rỉ hoặc N2 full |
+
+Mọi dữ liệu thô nhạy cảm nằm trong `data/raw/` hoặc được gitignore. Các báo cáo chỉ xuất kích thước, thống kê tổng hợp và không dán plaintext.
+
+## Đối chiếu yêu cầu
+
+| Nhóm | Mục | Trạng thái repo | Ghi chú bằng chứng |
+|---|---|---|---|
+| F1–F7 | Chính sách, so sánh, extension, sinh, Markov, Bloom, PIN/pattern | Phần lớn đã cài đặt | Xem API/frontend/extension và tests |
+| T1–T6 | Bù trừ, DFA, mẫu đều, Bloom, MC, pattern | Đã mô tả/cài | `docs/math_proofs.md`; Lean và tests tương ứng |
+| N1 | Đếm vét cạn, chiều dài, χ² | Đạt trong test hiện có | `docs/testing_report.md`, test suite |
+| N2 | zxcvbn ≥100.000 | Chưa nghiệm thu đủ | `run_all.py` skip khi `zxcvbn`/corpus chưa có |
+| N3 | Bloom 10M/20 MB và extension | Bloom quick/real đã có chứng minh; runtime Node/extension còn cần máy có Node | `docs/bloom.md`, `results/m12/bloom/build_report.json` |
+| R3 | Coverage/mutation | Đạt mức hiện tại | `199 passed, 3 skipped`; combined 94.36%; branch 90.52%; mutmut `359/460 (78.04%)` |
+| R4/R5 | Reproduce + nguồn dữ liệu | Đạt mức tài liệu | `data/README.md`, seed 20261228 |
+| R7 | Chạy Docker/1 lệnh | Dockerfile có sẵn; chưa xác minh trên máy không có Docker | `docker-compose.yml`, `run.ps1` |
+| R9 | CI/PR | Workflow cần kiểm tra trên GitHub sau commit | `.github/workflows/`/PR template |
 
 ## CI và quy trình Pull Request (R9)
 

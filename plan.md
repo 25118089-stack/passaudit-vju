@@ -528,10 +528,17 @@ docker build -t passaudit .
 - Cập nhật bảng phân công thành viên + kiểm tra `data/README.md` đầy đủ nguồn/giấy phép/ngày truy cập.
 
 **Checklist:**
-- [ ] Mọi số liệu đưa vào báo cáo đều truy ngược được tới output của `experiments/run_all.py` (liêm chính học thuật Mục 1.8).
-- [ ] Đủ 8 chương theo Phụ lục A + tài liệu tham khảo thống nhất (APA hoặc IEEE) + khai báo AI + bảng phân công có chỗ ký tên.
-- [ ] Kiểm tra video demo $\le 5$ phút, slide bảo vệ 15 phút (và sẵn sàng vấn đáp 10 phút).
-- [ ] Tạo tag git `v1.0` trên commit hoàn chỉnh cuối cùng sau khi CI xanh.
+- [x] Cập nhật README với cài đặt native/Docker, extension, test, benchmark, bảng F/T/N và quy trình PR.
+- [x] Tạo `docs/math_proofs.md` cho M1–M7/T1–T6, trích dẫn tài liệu tham khảo và mô tả Lean 4.
+- [x] Tạo khung báo cáo 8 chương theo Phụ lục A trong `docs/report_outline.md`, tách ba loại kết quả và bảng truy ngược output.
+- [x] Tạo `docs/demo_script.md` giới hạn 5 phút và `docs/ai_declaration.md` theo Mục 1.8.
+- [x] Tạo `docs/slides_outline.md` với slide 15 phút, demo, câu hỏi vấn đáp 10 phút và đề cử `v1.0`/các mục pending.
+- [x] Kiểm tra `data/README.md` có nguồn, giấy phép, ngày truy cập và xử lý dữ liệu nhạy cảm.
+- [ ] Điền tên/mã SV/chữ ký thành viên vào bảng phân công cuối; đã chừa trường ký tên trong khung báo cáo và khai báo AI.
+- [ ] Mọi số liệu đưa vào báo cáo đều truy ngược được tới output của `experiments/run_all.py` (liêm chính học thuật Mục 1.8); khung đã quy định nguồn, còn cần ghép số liệu lúc hoàn thiện PDF.
+- [ ] Hoàn thiện nội dung 25–40 trang theo 8 chương và thống nhất tài liệu tham khảo; khung hiện có 8 chương.
+- [ ] Kiểm tra video demo ≤5 phút, slide bảo vệ 15 phút (và sẵn sàng vấn đáp 10 phút).
+- [ ] Tạo tag git `v1.0` trên commit hoàn chỉnh cuối cùng sau khi CI xanh; đang pending vì Git/Docker/CI trên môi trường hiện tại chưa thể xác minh.
 
 **Prompt mẫu cho OpenCode:**
 > Thực hiện Milestone M14 trong `plan.md`: cập nhật `README.md` đầy đủ hướng dẫn cài đặt/chạy/kiểm thử/tái lập thực nghiệm, soạn `docs/math_proofs.md` trình bày chặt chẽ M1–M7 và T1–T6 (kèm trích dẫn), khung báo cáo 8 chương theo Phụ lục A trong `report/` (hoặc `docs/report_outline.md`), `docs/demo_script.md` ($\le 5$ phút) và `docs/ai_declaration.md`.
