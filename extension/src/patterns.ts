@@ -18,7 +18,7 @@ const LEET: Readonly<Record<string, string>> = {
 };
 
 export function normalizeLeet(input: string): string {
-  return input.toLowerCase().replace(/[@48369#!|0$572+€(<\[]/g, (c) => LEET[c] ?? c);
+  return input.toLowerCase().replace(/[@148369#!|0$572+€(<\[]/g, (c) => LEET[c] ?? c);
 }
 
 function escaped(value: string): string { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }

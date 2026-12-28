@@ -15,8 +15,19 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const vm = require("vm");
 
-const bloom = require(path.join(__dirname, "..", "..", "extension", "bloom.js"));
+// extension/bloom.js is UMD inside a package marked type=module; evaluate its CommonJS branch explicitly.
+const bloomPath = path.join(__dirname, "..", "..", "extension", "bloom.js");
+const bloomModule = { exports: {} };
+vm.runInNewContext(fs.readFileSync(bloomPath, "utf8"), {
+  module: bloomModule,
+  TextEncoder,
+  Uint8Array,
+  ArrayBuffer,
+  DataView,
+});
+const bloom = bloomModule.exports;
 
 function hexToBytes(hex) {
   return new Uint8Array(Buffer.from(hex, "hex"));

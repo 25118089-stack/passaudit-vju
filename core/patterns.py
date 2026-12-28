@@ -129,29 +129,53 @@ def count_pins(
 
     # State: (digits-used mask, previous digit, last-at-most-3-digit suffix).
     # Suffix dùng để kiểm tra năm mà không phải lưu toàn bộ PIN.
-    states: dict[tuple[int, int, int], int] = {(0, -1, 0): 1}
     by_length: dict[int, int] = {}
-    for length in range(1, max_len + 1):
-        next_states: dict[tuple[int, int, int], int] = defaultdict(int)
-        for (used_mask, previous, suffix), ways in states.items():
-            for digit in range(10):
-                bit = 1 << digit
-                if no_repeat and used_mask & bit:
-                    continue
-                if no_adj_repeat and digit == previous:
-                    continue
-                if no_sequential and previous >= 0 and abs(digit - previous) == 1:
-                    continue
-                if ban_years and length >= 4 and 1900 <= suffix * 10 + digit <= 2099:
-                    continue
+    if ban_years and not no_repeat and not no_adj_repeat and not no_sequential:
+        suffix_counts = [0] * 1000
+        for digit in range(10):
+            suffix_counts[digit] = 1
 
-                next_mask = used_mask | bit if no_repeat else 0
-                next_suffix = (suffix * 10 + digit) % 1000 if ban_years else 0
-                next_previous = digit if (no_adj_repeat or no_sequential) else -1
-                next_states[(next_mask, next_previous, next_suffix)] += ways
-        states = next_states
-        if length >= min_len:
-            by_length[length] = sum(states.values())
+        for length in range(1, max_len + 1):
+            if length >= min_len:
+                by_length[length] = sum(suffix_counts)
+            if length == max_len:
+                break
+
+            next_length = length + 1
+            next_suffix_counts = [0] * 1000
+            for suffix in range(1000):
+                prefix = suffix // 10
+                ways = sum(suffix_counts[hundreds * 100 + prefix] for hundreds in range(10))
+                if next_length >= 4:
+                    if 90 <= prefix <= 99:
+                        ways -= suffix_counts[100 + prefix]
+                    elif prefix <= 9:
+                        ways -= suffix_counts[200 + prefix]
+                next_suffix_counts[suffix] = ways
+            suffix_counts = next_suffix_counts
+    else:
+        states: dict[tuple[int, int, int], int] = {(0, -1, 0): 1}
+        for length in range(1, max_len + 1):
+            next_states: dict[tuple[int, int, int], int] = defaultdict(int)
+            for (used_mask, previous, suffix), ways in states.items():
+                for digit in range(10):
+                    bit = 1 << digit
+                    if no_repeat and used_mask & bit:
+                        continue
+                    if no_adj_repeat and digit == previous:
+                        continue
+                    if no_sequential and previous >= 0 and abs(digit - previous) == 1:
+                        continue
+                    if ban_years and length >= 4 and 1900 <= suffix * 10 + digit <= 2099:
+                        continue
+
+                    next_mask = used_mask | bit if no_repeat else 0
+                    next_suffix = (suffix * 10 + digit) % 1000 if ban_years else 0
+                    next_previous = digit if (no_adj_repeat or no_sequential) else -1
+                    next_states[(next_mask, next_previous, next_suffix)] += ways
+            states = next_states
+            if length >= min_len:
+                by_length[length] = sum(states.values())
 
     total = sum(by_length.values())
     unrestricted_total = sum(10 ** length for length in range(min_len, max_len + 1))
