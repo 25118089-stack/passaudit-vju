@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { evaluatePassword } from "@extension/evaluator";
+import { evaluatePassword } from "../../extension/src/evaluator";
 
 const strengthClass: Record<string, string> = { "Rất yếu": "weak", "Yếu": "weak", "Trung bình": "medium", "Mạnh": "strong", "Rất mạnh": "strong" };
 
